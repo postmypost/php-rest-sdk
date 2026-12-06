@@ -319,7 +319,7 @@ class ContentItemInsightsRow implements ModelInterface, ArrayAccess, \JsonSerial
     /**
      * Sets date
      *
-     * @param \DateTime $date Start of the UTC day or hour represented by this row.
+     * @param \DateTime $date Start of the UTC interval for day or hour, or the exact saved UTC timestamp for observation.
      *
      * @return self
      */

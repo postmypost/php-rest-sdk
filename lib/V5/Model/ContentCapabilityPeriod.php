@@ -237,6 +237,7 @@ class ContentCapabilityPeriod implements ModelInterface, ArrayAccess, \JsonSeria
     public const CODE_LIFETIME = 'lifetime';
     public const CODE_DAY = 'day';
     public const CODE_HOUR = 'hour';
+    public const CODE_OBSERVATION = 'observation';
 
     /**
      * Gets allowable values of the enum
@@ -249,6 +250,7 @@ class ContentCapabilityPeriod implements ModelInterface, ArrayAccess, \JsonSeria
             self::CODE_LIFETIME,
             self::CODE_DAY,
             self::CODE_HOUR,
+            self::CODE_OBSERVATION,
         ];
     }
 
@@ -345,7 +347,7 @@ class ContentCapabilityPeriod implements ModelInterface, ArrayAccess, \JsonSeria
     /**
      * Sets code
      *
-     * @param string $code Use lifetime for the latest value, or day or hour for the last saved observation in each UTC bucket.
+     * @param string $code Use lifetime for the latest value, day or hour for grouped history, or observation for individual saved timestamps.
      *
      * @return self
      */

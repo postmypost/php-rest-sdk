@@ -659,7 +659,7 @@ class ContentItemInsightsResponseDataInner implements ModelInterface, ArrayAcces
     /**
      * Sets rows
      *
-     * @param \Postmypost\RestSdk\V5\Model\ContentItemInsightsRow[] $rows Saved observations by UTC day or hour in chronological order.
+     * @param \Postmypost\RestSdk\V5\Model\ContentItemInsightsRow[] $rows Saved observations in chronological order, grouped by UTC day or hour or returned by individual timestamp.
      *
      * @return self
      */

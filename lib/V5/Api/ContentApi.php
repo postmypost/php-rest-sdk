@@ -134,10 +134,10 @@ class ContentApi
      * Get insights for one publication
      *
      * @param  string $id Publication UUID returned as id by Content Insights. Use the same ID on every history page. (required)
-     * @param  string|null $period Required on the first request. Use lifetime for the latest values or day or hour for history. (optional)
+     * @param  string|null $period Required on the first request. Use lifetime for the latest values, day or hour for grouped history, or observation for each saved timestamp. (optional)
      * @param  string[]|null $metrics Comma-separated unique metric codes for the first page. Omit to include all supported saved metrics. Check Capabilities for metric, period and publication type availability. The code published_at is reserved for date ordering. (optional)
-     * @param  \DateTime|null $from Inclusive start of the observation window, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day and hour. Omit for lifetime. (optional)
-     * @param  \DateTime|null $until Exclusive end of the observation window, after from, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day and hour. Omit for lifetime. (optional)
+     * @param  \DateTime|null $from Inclusive start of the observation window, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
+     * @param  \DateTime|null $until Exclusive end of the observation window, after from, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
      * @param  int|null $limit Number of history rows on the first page. Defaults to 20 on the server. Omit for lifetime. (optional)
      * @param  string|null $before The opaque pagination.next cursor. Send it alone for the next page. (optional)
      * @param  string|null $after The opaque pagination.previous cursor. Send it alone for the previous page. (optional)
@@ -160,10 +160,10 @@ class ContentApi
      * Get insights for one publication
      *
      * @param  string $id Publication UUID returned as id by Content Insights. Use the same ID on every history page. (required)
-     * @param  string|null $period Required on the first request. Use lifetime for the latest values or day or hour for history. (optional)
+     * @param  string|null $period Required on the first request. Use lifetime for the latest values, day or hour for grouped history, or observation for each saved timestamp. (optional)
      * @param  string[]|null $metrics Comma-separated unique metric codes for the first page. Omit to include all supported saved metrics. Check Capabilities for metric, period and publication type availability. The code published_at is reserved for date ordering. (optional)
-     * @param  \DateTime|null $from Inclusive start of the observation window, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day and hour. Omit for lifetime. (optional)
-     * @param  \DateTime|null $until Exclusive end of the observation window, after from, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day and hour. Omit for lifetime. (optional)
+     * @param  \DateTime|null $from Inclusive start of the observation window, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
+     * @param  \DateTime|null $until Exclusive end of the observation window, after from, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
      * @param  int|null $limit Number of history rows on the first page. Defaults to 20 on the server. Omit for lifetime. (optional)
      * @param  string|null $before The opaque pagination.next cursor. Send it alone for the next page. (optional)
      * @param  string|null $after The opaque pagination.previous cursor. Send it alone for the previous page. (optional)
@@ -365,10 +365,10 @@ class ContentApi
      * Get insights for one publication
      *
      * @param  string $id Publication UUID returned as id by Content Insights. Use the same ID on every history page. (required)
-     * @param  string|null $period Required on the first request. Use lifetime for the latest values or day or hour for history. (optional)
+     * @param  string|null $period Required on the first request. Use lifetime for the latest values, day or hour for grouped history, or observation for each saved timestamp. (optional)
      * @param  string[]|null $metrics Comma-separated unique metric codes for the first page. Omit to include all supported saved metrics. Check Capabilities for metric, period and publication type availability. The code published_at is reserved for date ordering. (optional)
-     * @param  \DateTime|null $from Inclusive start of the observation window, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day and hour. Omit for lifetime. (optional)
-     * @param  \DateTime|null $until Exclusive end of the observation window, after from, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day and hour. Omit for lifetime. (optional)
+     * @param  \DateTime|null $from Inclusive start of the observation window, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
+     * @param  \DateTime|null $until Exclusive end of the observation window, after from, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
      * @param  int|null $limit Number of history rows on the first page. Defaults to 20 on the server. Omit for lifetime. (optional)
      * @param  string|null $before The opaque pagination.next cursor. Send it alone for the next page. (optional)
      * @param  string|null $after The opaque pagination.previous cursor. Send it alone for the previous page. (optional)
@@ -394,10 +394,10 @@ class ContentApi
      * Get insights for one publication
      *
      * @param  string $id Publication UUID returned as id by Content Insights. Use the same ID on every history page. (required)
-     * @param  string|null $period Required on the first request. Use lifetime for the latest values or day or hour for history. (optional)
+     * @param  string|null $period Required on the first request. Use lifetime for the latest values, day or hour for grouped history, or observation for each saved timestamp. (optional)
      * @param  string[]|null $metrics Comma-separated unique metric codes for the first page. Omit to include all supported saved metrics. Check Capabilities for metric, period and publication type availability. The code published_at is reserved for date ordering. (optional)
-     * @param  \DateTime|null $from Inclusive start of the observation window, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day and hour. Omit for lifetime. (optional)
-     * @param  \DateTime|null $until Exclusive end of the observation window, after from, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day and hour. Omit for lifetime. (optional)
+     * @param  \DateTime|null $from Inclusive start of the observation window, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
+     * @param  \DateTime|null $until Exclusive end of the observation window, after from, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
      * @param  int|null $limit Number of history rows on the first page. Defaults to 20 on the server. Omit for lifetime. (optional)
      * @param  string|null $before The opaque pagination.next cursor. Send it alone for the next page. (optional)
      * @param  string|null $after The opaque pagination.previous cursor. Send it alone for the previous page. (optional)
@@ -452,10 +452,10 @@ class ContentApi
      * Create request for operation 'getContentItemInsights'
      *
      * @param  string $id Publication UUID returned as id by Content Insights. Use the same ID on every history page. (required)
-     * @param  string|null $period Required on the first request. Use lifetime for the latest values or day or hour for history. (optional)
+     * @param  string|null $period Required on the first request. Use lifetime for the latest values, day or hour for grouped history, or observation for each saved timestamp. (optional)
      * @param  string[]|null $metrics Comma-separated unique metric codes for the first page. Omit to include all supported saved metrics. Check Capabilities for metric, period and publication type availability. The code published_at is reserved for date ordering. (optional)
-     * @param  \DateTime|null $from Inclusive start of the observation window, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day and hour. Omit for lifetime. (optional)
-     * @param  \DateTime|null $until Exclusive end of the observation window, after from, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day and hour. Omit for lifetime. (optional)
+     * @param  \DateTime|null $from Inclusive start of the observation window, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
+     * @param  \DateTime|null $until Exclusive end of the observation window, after from, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
      * @param  int|null $limit Number of history rows on the first page. Defaults to 20 on the server. Omit for lifetime. (optional)
      * @param  string|null $before The opaque pagination.next cursor. Send it alone for the next page. (optional)
      * @param  string|null $after The opaque pagination.previous cursor. Send it alone for the previous page. (optional)
