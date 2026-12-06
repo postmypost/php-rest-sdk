@@ -57,7 +57,7 @@ class ContentInsightsPage implements ModelInterface, ArrayAccess, \JsonSerializa
       * @var string[]
       */
     protected static $openAPITypes = [
-        'data' => '\Postmypost\RestSdk\V5\Model\ContentInsightsPublication[]',
+        'data' => '\Postmypost\RestSdk\V5\Model\ContentInsightsPageDataInner[]',
         'pagination' => '\Postmypost\RestSdk\V5\Model\ContentInsightsPagination'
     ];
 
@@ -305,7 +305,7 @@ class ContentInsightsPage implements ModelInterface, ArrayAccess, \JsonSerializa
     /**
      * Gets data
      *
-     * @return \Postmypost\RestSdk\V5\Model\ContentInsightsPublication[]
+     * @return \Postmypost\RestSdk\V5\Model\ContentInsightsPageDataInner[]
      */
     public function getData()
     {
@@ -315,7 +315,7 @@ class ContentInsightsPage implements ModelInterface, ArrayAccess, \JsonSerializa
     /**
      * Sets data
      *
-     * @param \Postmypost\RestSdk\V5\Model\ContentInsightsPublication[] $data data
+     * @param \Postmypost\RestSdk\V5\Model\ContentInsightsPageDataInner[] $data data
      *
      * @return self
      */

@@ -57,7 +57,7 @@ class ContentItemInsightsResponse implements ModelInterface, ArrayAccess, \JsonS
       * @var string[]
       */
     protected static $openAPITypes = [
-        'data' => '\Postmypost\RestSdk\V5\Model\ContentItemInsightsResponseDataInner[]',
+        'data' => '\Postmypost\RestSdk\V5\Model\ContentInsightsPageDataInner[]',
         'pagination' => '\Postmypost\RestSdk\V5\Model\ContentItemInsightsPagination'
     ];
 
@@ -313,7 +313,7 @@ class ContentItemInsightsResponse implements ModelInterface, ArrayAccess, \JsonS
     /**
      * Gets data
      *
-     * @return \Postmypost\RestSdk\V5\Model\ContentItemInsightsResponseDataInner[]
+     * @return \Postmypost\RestSdk\V5\Model\ContentInsightsPageDataInner[]
      */
     public function getData()
     {
@@ -323,7 +323,7 @@ class ContentItemInsightsResponse implements ModelInterface, ArrayAccess, \JsonS
     /**
      * Sets data
      *
-     * @param \Postmypost\RestSdk\V5\Model\ContentItemInsightsResponseDataInner[] $data data
+     * @param \Postmypost\RestSdk\V5\Model\ContentInsightsPageDataInner[] $data data
      *
      * @return self
      */

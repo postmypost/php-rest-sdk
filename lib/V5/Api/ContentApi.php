@@ -661,15 +661,20 @@ class ContentApi
      * @param  string[]|null $metrics Comma-separated unique metric codes for the first page. Omit to include all supported saved metrics. Check Capabilities for metric, period and publication type availability. The code published_at is reserved for date ordering. (optional)
      * @param  string|null $sort First-page ordering as comma-separated field:direction pairs in precedence order. Each field is unique. Use published_at or a code explicitly selected in metrics, with asc or desc. The server defaults to published_at:desc when the parameter is omitted. (optional)
      * @param  string|null $accept_language Preferred languages for localizable response text, with optional quality weights. Available translations are English and Russian. Missing, invalid, or unsupported preferences fall back to English. Data and API codes are language-independent. (optional)
+     * @param  string|null $period Use lifetime for the latest values, day or hour for grouped history, or observation for each exact saved timestamp. Defaults to lifetime. (optional, default to 'lifetime')
+     * @param  \DateTime|null $from Inclusive start of the observation window, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
+     * @param  \DateTime|null $until Exclusive end of the observation window, after from, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
+     * @param  \DateTime|null $published_from Inclusive publication time filter as an RFC 3339 timestamp with an offset, from 1970 through 2148 in UTC. (optional)
+     * @param  \DateTime|null $published_until Exclusive publication time filter as an RFC 3339 timestamp with an offset, from 1970 through 2148 in UTC. Must be later than published_from if both are provided. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listContentInsights'] to see the possible values for this operation
      *
      * @throws \Postmypost\RestSdk\V5\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
      * @return \Postmypost\RestSdk\V5\Model\ContentInsightsPage|\Postmypost\RestSdk\V5\Model\Error|\Postmypost\RestSdk\V5\Model\Error|\Postmypost\RestSdk\V5\Model\Error|\Postmypost\RestSdk\V5\Model\Error|\Postmypost\RestSdk\V5\Model\Error|\Postmypost\RestSdk\V5\Model\Error|\Postmypost\RestSdk\V5\Model\Error|\Postmypost\RestSdk\V5\Model\Error
      */
-    public function listContentInsights($channel_id = null, $limit = null, $before = null, $after = null, $content_type = null, $metrics = null, $sort = null, $accept_language = null, string $contentType = self::contentTypes['listContentInsights'][0])
+    public function listContentInsights($channel_id = null, $limit = null, $before = null, $after = null, $content_type = null, $metrics = null, $sort = null, $accept_language = null, $period = 'lifetime', $from = null, $until = null, $published_from = null, $published_until = null, string $contentType = self::contentTypes['listContentInsights'][0])
     {
-        list($response) = $this->listContentInsightsWithHttpInfo($channel_id, $limit, $before, $after, $content_type, $metrics, $sort, $accept_language, $contentType);
+        list($response) = $this->listContentInsightsWithHttpInfo($channel_id, $limit, $before, $after, $content_type, $metrics, $sort, $accept_language, $period, $from, $until, $published_from, $published_until, $contentType);
         return $response;
     }
 
@@ -686,15 +691,20 @@ class ContentApi
      * @param  string[]|null $metrics Comma-separated unique metric codes for the first page. Omit to include all supported saved metrics. Check Capabilities for metric, period and publication type availability. The code published_at is reserved for date ordering. (optional)
      * @param  string|null $sort First-page ordering as comma-separated field:direction pairs in precedence order. Each field is unique. Use published_at or a code explicitly selected in metrics, with asc or desc. The server defaults to published_at:desc when the parameter is omitted. (optional)
      * @param  string|null $accept_language Preferred languages for localizable response text, with optional quality weights. Available translations are English and Russian. Missing, invalid, or unsupported preferences fall back to English. Data and API codes are language-independent. (optional)
+     * @param  string|null $period Use lifetime for the latest values, day or hour for grouped history, or observation for each exact saved timestamp. Defaults to lifetime. (optional, default to 'lifetime')
+     * @param  \DateTime|null $from Inclusive start of the observation window, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
+     * @param  \DateTime|null $until Exclusive end of the observation window, after from, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
+     * @param  \DateTime|null $published_from Inclusive publication time filter as an RFC 3339 timestamp with an offset, from 1970 through 2148 in UTC. (optional)
+     * @param  \DateTime|null $published_until Exclusive publication time filter as an RFC 3339 timestamp with an offset, from 1970 through 2148 in UTC. Must be later than published_from if both are provided. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listContentInsights'] to see the possible values for this operation
      *
      * @throws \Postmypost\RestSdk\V5\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
      * @return array of \Postmypost\RestSdk\V5\Model\ContentInsightsPage|\Postmypost\RestSdk\V5\Model\Error|\Postmypost\RestSdk\V5\Model\Error|\Postmypost\RestSdk\V5\Model\Error|\Postmypost\RestSdk\V5\Model\Error|\Postmypost\RestSdk\V5\Model\Error|\Postmypost\RestSdk\V5\Model\Error|\Postmypost\RestSdk\V5\Model\Error|\Postmypost\RestSdk\V5\Model\Error, HTTP status code, HTTP response headers (array of strings)
      */
-    public function listContentInsightsWithHttpInfo($channel_id = null, $limit = null, $before = null, $after = null, $content_type = null, $metrics = null, $sort = null, $accept_language = null, string $contentType = self::contentTypes['listContentInsights'][0])
+    public function listContentInsightsWithHttpInfo($channel_id = null, $limit = null, $before = null, $after = null, $content_type = null, $metrics = null, $sort = null, $accept_language = null, $period = 'lifetime', $from = null, $until = null, $published_from = null, $published_until = null, string $contentType = self::contentTypes['listContentInsights'][0])
     {
-        $request = $this->listContentInsightsRequest($channel_id, $limit, $before, $after, $content_type, $metrics, $sort, $accept_language, $contentType);
+        $request = $this->listContentInsightsRequest($channel_id, $limit, $before, $after, $content_type, $metrics, $sort, $accept_language, $period, $from, $until, $published_from, $published_until, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -890,14 +900,19 @@ class ContentApi
      * @param  string[]|null $metrics Comma-separated unique metric codes for the first page. Omit to include all supported saved metrics. Check Capabilities for metric, period and publication type availability. The code published_at is reserved for date ordering. (optional)
      * @param  string|null $sort First-page ordering as comma-separated field:direction pairs in precedence order. Each field is unique. Use published_at or a code explicitly selected in metrics, with asc or desc. The server defaults to published_at:desc when the parameter is omitted. (optional)
      * @param  string|null $accept_language Preferred languages for localizable response text, with optional quality weights. Available translations are English and Russian. Missing, invalid, or unsupported preferences fall back to English. Data and API codes are language-independent. (optional)
+     * @param  string|null $period Use lifetime for the latest values, day or hour for grouped history, or observation for each exact saved timestamp. Defaults to lifetime. (optional, default to 'lifetime')
+     * @param  \DateTime|null $from Inclusive start of the observation window, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
+     * @param  \DateTime|null $until Exclusive end of the observation window, after from, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
+     * @param  \DateTime|null $published_from Inclusive publication time filter as an RFC 3339 timestamp with an offset, from 1970 through 2148 in UTC. (optional)
+     * @param  \DateTime|null $published_until Exclusive publication time filter as an RFC 3339 timestamp with an offset, from 1970 through 2148 in UTC. Must be later than published_from if both are provided. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listContentInsights'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function listContentInsightsAsync($channel_id = null, $limit = null, $before = null, $after = null, $content_type = null, $metrics = null, $sort = null, $accept_language = null, string $contentType = self::contentTypes['listContentInsights'][0])
+    public function listContentInsightsAsync($channel_id = null, $limit = null, $before = null, $after = null, $content_type = null, $metrics = null, $sort = null, $accept_language = null, $period = 'lifetime', $from = null, $until = null, $published_from = null, $published_until = null, string $contentType = self::contentTypes['listContentInsights'][0])
     {
-        return $this->listContentInsightsAsyncWithHttpInfo($channel_id, $limit, $before, $after, $content_type, $metrics, $sort, $accept_language, $contentType)
+        return $this->listContentInsightsAsyncWithHttpInfo($channel_id, $limit, $before, $after, $content_type, $metrics, $sort, $accept_language, $period, $from, $until, $published_from, $published_until, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -918,15 +933,20 @@ class ContentApi
      * @param  string[]|null $metrics Comma-separated unique metric codes for the first page. Omit to include all supported saved metrics. Check Capabilities for metric, period and publication type availability. The code published_at is reserved for date ordering. (optional)
      * @param  string|null $sort First-page ordering as comma-separated field:direction pairs in precedence order. Each field is unique. Use published_at or a code explicitly selected in metrics, with asc or desc. The server defaults to published_at:desc when the parameter is omitted. (optional)
      * @param  string|null $accept_language Preferred languages for localizable response text, with optional quality weights. Available translations are English and Russian. Missing, invalid, or unsupported preferences fall back to English. Data and API codes are language-independent. (optional)
+     * @param  string|null $period Use lifetime for the latest values, day or hour for grouped history, or observation for each exact saved timestamp. Defaults to lifetime. (optional, default to 'lifetime')
+     * @param  \DateTime|null $from Inclusive start of the observation window, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
+     * @param  \DateTime|null $until Exclusive end of the observation window, after from, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
+     * @param  \DateTime|null $published_from Inclusive publication time filter as an RFC 3339 timestamp with an offset, from 1970 through 2148 in UTC. (optional)
+     * @param  \DateTime|null $published_until Exclusive publication time filter as an RFC 3339 timestamp with an offset, from 1970 through 2148 in UTC. Must be later than published_from if both are provided. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listContentInsights'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function listContentInsightsAsyncWithHttpInfo($channel_id = null, $limit = null, $before = null, $after = null, $content_type = null, $metrics = null, $sort = null, $accept_language = null, string $contentType = self::contentTypes['listContentInsights'][0])
+    public function listContentInsightsAsyncWithHttpInfo($channel_id = null, $limit = null, $before = null, $after = null, $content_type = null, $metrics = null, $sort = null, $accept_language = null, $period = 'lifetime', $from = null, $until = null, $published_from = null, $published_until = null, string $contentType = self::contentTypes['listContentInsights'][0])
     {
         $returnType = '\Postmypost\RestSdk\V5\Model\ContentInsightsPage';
-        $request = $this->listContentInsightsRequest($channel_id, $limit, $before, $after, $content_type, $metrics, $sort, $accept_language, $contentType);
+        $request = $this->listContentInsightsRequest($channel_id, $limit, $before, $after, $content_type, $metrics, $sort, $accept_language, $period, $from, $until, $published_from, $published_until, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -975,12 +995,17 @@ class ContentApi
      * @param  string[]|null $metrics Comma-separated unique metric codes for the first page. Omit to include all supported saved metrics. Check Capabilities for metric, period and publication type availability. The code published_at is reserved for date ordering. (optional)
      * @param  string|null $sort First-page ordering as comma-separated field:direction pairs in precedence order. Each field is unique. Use published_at or a code explicitly selected in metrics, with asc or desc. The server defaults to published_at:desc when the parameter is omitted. (optional)
      * @param  string|null $accept_language Preferred languages for localizable response text, with optional quality weights. Available translations are English and Russian. Missing, invalid, or unsupported preferences fall back to English. Data and API codes are language-independent. (optional)
+     * @param  string|null $period Use lifetime for the latest values, day or hour for grouped history, or observation for each exact saved timestamp. Defaults to lifetime. (optional, default to 'lifetime')
+     * @param  \DateTime|null $from Inclusive start of the observation window, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
+     * @param  \DateTime|null $until Exclusive end of the observation window, after from, as an RFC 3339 timestamp from 1970 through 2148 in UTC. Required for day, hour and observation. Omit for lifetime. (optional)
+     * @param  \DateTime|null $published_from Inclusive publication time filter as an RFC 3339 timestamp with an offset, from 1970 through 2148 in UTC. (optional)
+     * @param  \DateTime|null $published_until Exclusive publication time filter as an RFC 3339 timestamp with an offset, from 1970 through 2148 in UTC. Must be later than published_from if both are provided. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listContentInsights'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Psr7\Request
      */
-    public function listContentInsightsRequest($channel_id = null, $limit = null, $before = null, $after = null, $content_type = null, $metrics = null, $sort = null, $accept_language = null, string $contentType = self::contentTypes['listContentInsights'][0])
+    public function listContentInsightsRequest($channel_id = null, $limit = null, $before = null, $after = null, $content_type = null, $metrics = null, $sort = null, $accept_language = null, $period = 'lifetime', $from = null, $until = null, $published_from = null, $published_until = null, string $contentType = self::contentTypes['listContentInsights'][0])
     {
 
         if ($channel_id !== null && !preg_match("/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/", $channel_id)) {
@@ -1016,6 +1041,11 @@ class ContentApi
         if ($sort !== null && !preg_match("/^[a-z][a-z0-9_]{0,63}:(asc|desc)(,[a-z][a-z0-9_]{0,63}:(asc|desc))*$/", $sort)) {
             throw new \InvalidArgumentException("invalid value for \"sort\" when calling ContentApi.listContentInsights, must conform to the pattern /^[a-z][a-z0-9_]{0,63}:(asc|desc)(,[a-z][a-z0-9_]{0,63}:(asc|desc))*$/.");
         }
+
+
+
+
+
 
 
 
@@ -1084,6 +1114,51 @@ class ContentApi
         $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
             $sort,
             'sort', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $period,
+            'period', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $from,
+            'from', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $until,
+            'until', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $published_from,
+            'published_from', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $published_until,
+            'published_until', // param base name
             'string', // openApiType
             'form', // style
             true, // explode
