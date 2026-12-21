@@ -439,25 +439,9 @@ class ProjectSettings implements ModelInterface, ArrayAccess, \JsonSerializable
         if ($this->container['hashtag_min'] === null && !$this->isNullableSetToNull('hashtag_min')) {
             $invalidProperties[] = "'hashtag_min' is required";
         }
-        if (!is_null($this->container['hashtag_min']) && ($this->container['hashtag_min'] > 30)) {
-            $invalidProperties[] = "invalid value for 'hashtag_min', must be smaller than or equal to 30.";
-        }
-
-        if (!is_null($this->container['hashtag_min']) && ($this->container['hashtag_min'] < 0)) {
-            $invalidProperties[] = "invalid value for 'hashtag_min', must be bigger than or equal to 0.";
-        }
-
         if ($this->container['hashtag_max'] === null && !$this->isNullableSetToNull('hashtag_max')) {
             $invalidProperties[] = "'hashtag_max' is required";
         }
-        if (!is_null($this->container['hashtag_max']) && ($this->container['hashtag_max'] > 30)) {
-            $invalidProperties[] = "invalid value for 'hashtag_max', must be smaller than or equal to 30.";
-        }
-
-        if (!is_null($this->container['hashtag_max']) && ($this->container['hashtag_max'] < 0)) {
-            $invalidProperties[] = "invalid value for 'hashtag_max', must be bigger than or equal to 0.";
-        }
-
         return $invalidProperties;
     }
 
@@ -682,13 +666,6 @@ class ProjectSettings implements ModelInterface, ArrayAccess, \JsonSerializable
                 $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
             }
         }
-        if (!is_null($hashtag_min) && ($hashtag_min > 30)) {
-            throw new \InvalidArgumentException('invalid value for $hashtag_min when calling ProjectSettings., must be smaller than or equal to 30.');
-        }
-        if (!is_null($hashtag_min) && ($hashtag_min < 0)) {
-            throw new \InvalidArgumentException('invalid value for $hashtag_min when calling ProjectSettings., must be bigger than or equal to 0.');
-        }
-
         $this->container['hashtag_min'] = $hashtag_min;
 
         return $this;
@@ -723,13 +700,6 @@ class ProjectSettings implements ModelInterface, ArrayAccess, \JsonSerializable
                 $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
             }
         }
-        if (!is_null($hashtag_max) && ($hashtag_max > 30)) {
-            throw new \InvalidArgumentException('invalid value for $hashtag_max when calling ProjectSettings., must be smaller than or equal to 30.');
-        }
-        if (!is_null($hashtag_max) && ($hashtag_max < 0)) {
-            throw new \InvalidArgumentException('invalid value for $hashtag_max when calling ProjectSettings., must be bigger than or equal to 0.');
-        }
-
         $this->container['hashtag_max'] = $hashtag_max;
 
         return $this;
