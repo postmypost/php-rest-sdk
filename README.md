@@ -49,8 +49,15 @@ $config = (new Configuration())
     ->setAccessToken(getenv('API_TOKEN'));
 $projects = new ProjectsApi(null, $config);
 $created = $projects->createProject(new CreateProjectRequest(['name' => 'Preview', 'timezone_id' => 528]));
-$page = $projects->getProjects('-id', 1, 10);
+$page = $projects->getProjects(sort: 'id:desc', limit: 10);
+$members = $projects->getProjectMembers(project_id: [$created->getId()]);
+if ($members->getPagination()->getNext() !== null) {
+    $more = $projects->getProjectMembers(before: $members->getPagination()->getNext());
+}
 ```
+
+For the next page, send only `before` with `pagination.next`. To go back, send
+only `after` with `pagination.previous`. Each cursor preserves the original filters.
 
 Run the offline test with `vendor/bin/phpunit test/Api/V5ProjectsTest.php`.
 

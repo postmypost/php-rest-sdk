@@ -58,7 +58,7 @@ class ProjectsResponse implements ModelInterface, ArrayAccess, \JsonSerializable
      */
     protected static $openAPITypes = [
         'data' => '\Postmypost\RestSdk\V5\Model\Project[]',
-        'pages' => '\Postmypost\RestSdk\V5\Model\Pagination'
+        'pagination' => '\Postmypost\RestSdk\V5\Model\Pagination'
     ];
 
     /**
@@ -70,7 +70,7 @@ class ProjectsResponse implements ModelInterface, ArrayAccess, \JsonSerializable
      */
     protected static $openAPIFormats = [
         'data' => null,
-        'pages' => null
+        'pagination' => null
     ];
 
     /**
@@ -80,7 +80,7 @@ class ProjectsResponse implements ModelInterface, ArrayAccess, \JsonSerializable
      */
     protected static array $openAPINullables = [
         'data' => false,
-        'pages' => false
+        'pagination' => false
     ];
 
     /**
@@ -170,7 +170,7 @@ class ProjectsResponse implements ModelInterface, ArrayAccess, \JsonSerializable
      */
     protected static $attributeMap = [
         'data' => 'data',
-        'pages' => 'pages'
+        'pagination' => 'pagination'
     ];
 
     /**
@@ -180,7 +180,7 @@ class ProjectsResponse implements ModelInterface, ArrayAccess, \JsonSerializable
      */
     protected static $setters = [
         'data' => 'setData',
-        'pages' => 'setPages'
+        'pagination' => 'setPagination'
     ];
 
     /**
@@ -190,7 +190,7 @@ class ProjectsResponse implements ModelInterface, ArrayAccess, \JsonSerializable
      */
     protected static $getters = [
         'data' => 'getData',
-        'pages' => 'getPages'
+        'pagination' => 'getPagination'
     ];
 
     /**
@@ -251,7 +251,7 @@ class ProjectsResponse implements ModelInterface, ArrayAccess, \JsonSerializable
     public function __construct(?array $data = null)
     {
         $this->setIfExists('data', $data ?? [], null);
-        $this->setIfExists('pages', $data ?? [], null);
+        $this->setIfExists('pagination', $data ?? [], null);
     }
 
     /**
@@ -284,8 +284,8 @@ class ProjectsResponse implements ModelInterface, ArrayAccess, \JsonSerializable
         if ($this->container['data'] === null) {
             $invalidProperties[] = "'data' can't be null";
         }
-        if ($this->container['pages'] === null) {
-            $invalidProperties[] = "'pages' can't be null";
+        if ($this->container['pagination'] === null) {
+            $invalidProperties[] = "'pagination' can't be null";
         }
         return $invalidProperties;
     }
@@ -330,28 +330,28 @@ class ProjectsResponse implements ModelInterface, ArrayAccess, \JsonSerializable
     }
 
     /**
-     * Gets pages
+     * Gets pagination
      *
      * @return \Postmypost\RestSdk\V5\Model\Pagination
      */
-    public function getPages()
+    public function getPagination()
     {
-        return $this->container['pages'];
+        return $this->container['pagination'];
     }
 
     /**
-     * Sets pages
+     * Sets pagination
      *
-     * @param \Postmypost\RestSdk\V5\Model\Pagination $pages pages
+     * @param \Postmypost\RestSdk\V5\Model\Pagination $pagination pagination
      *
      * @return self
      */
-    public function setPages($pages)
+    public function setPagination($pagination)
     {
-        if (is_null($pages)) {
-            throw new \InvalidArgumentException('non-nullable pages cannot be null');
+        if (is_null($pagination)) {
+            throw new \InvalidArgumentException('non-nullable pagination cannot be null');
         }
-        $this->container['pages'] = $pages;
+        $this->container['pagination'] = $pagination;
 
         return $this;
     }

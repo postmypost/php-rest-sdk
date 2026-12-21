@@ -57,12 +57,8 @@ class Pagination implements ModelInterface, ArrayAccess, \JsonSerializable
      * @var string[]
      */
     protected static $openAPITypes = [
-        'page' => 'int',
-        'per_page' => 'int',
-        'total_pages' => 'int',
-        'total_count' => 'int',
-        'prev' => 'int',
-        'next' => 'int'
+        'next' => 'string',
+        'previous' => 'string'
     ];
 
     /**
@@ -73,12 +69,8 @@ class Pagination implements ModelInterface, ArrayAccess, \JsonSerializable
      * @psalm-var array<string, string|null>
      */
     protected static $openAPIFormats = [
-        'page' => null,
-        'per_page' => null,
-        'total_pages' => null,
-        'total_count' => null,
-        'prev' => null,
-        'next' => null
+        'next' => null,
+        'previous' => null
     ];
 
     /**
@@ -87,12 +79,8 @@ class Pagination implements ModelInterface, ArrayAccess, \JsonSerializable
      * @var boolean[]
      */
     protected static array $openAPINullables = [
-        'page' => false,
-        'per_page' => false,
-        'total_pages' => false,
-        'total_count' => false,
-        'prev' => true,
-        'next' => true
+        'next' => true,
+        'previous' => true
     ];
 
     /**
@@ -181,12 +169,8 @@ class Pagination implements ModelInterface, ArrayAccess, \JsonSerializable
      * @var string[]
      */
     protected static $attributeMap = [
-        'page' => 'page',
-        'per_page' => 'per_page',
-        'total_pages' => 'total_pages',
-        'total_count' => 'total_count',
-        'prev' => 'prev',
-        'next' => 'next'
+        'next' => 'next',
+        'previous' => 'previous'
     ];
 
     /**
@@ -195,12 +179,8 @@ class Pagination implements ModelInterface, ArrayAccess, \JsonSerializable
      * @var string[]
      */
     protected static $setters = [
-        'page' => 'setPage',
-        'per_page' => 'setPerPage',
-        'total_pages' => 'setTotalPages',
-        'total_count' => 'setTotalCount',
-        'prev' => 'setPrev',
-        'next' => 'setNext'
+        'next' => 'setNext',
+        'previous' => 'setPrevious'
     ];
 
     /**
@@ -209,12 +189,8 @@ class Pagination implements ModelInterface, ArrayAccess, \JsonSerializable
      * @var string[]
      */
     protected static $getters = [
-        'page' => 'getPage',
-        'per_page' => 'getPerPage',
-        'total_pages' => 'getTotalPages',
-        'total_count' => 'getTotalCount',
-        'prev' => 'getPrev',
-        'next' => 'getNext'
+        'next' => 'getNext',
+        'previous' => 'getPrevious'
     ];
 
     /**
@@ -274,12 +250,8 @@ class Pagination implements ModelInterface, ArrayAccess, \JsonSerializable
      */
     public function __construct(?array $data = null)
     {
-        $this->setIfExists('page', $data ?? [], null);
-        $this->setIfExists('per_page', $data ?? [], null);
-        $this->setIfExists('total_pages', $data ?? [], null);
-        $this->setIfExists('total_count', $data ?? [], null);
-        $this->setIfExists('prev', $data ?? [], null);
         $this->setIfExists('next', $data ?? [], null);
+        $this->setIfExists('previous', $data ?? [], null);
     }
 
     /**
@@ -309,52 +281,12 @@ class Pagination implements ModelInterface, ArrayAccess, \JsonSerializable
     {
         $invalidProperties = [];
 
-        if ($this->container['page'] === null) {
-            $invalidProperties[] = "'page' can't be null";
-        }
-        if (($this->container['page'] < 1)) {
-            $invalidProperties[] = "invalid value for 'page', must be bigger than or equal to 1.";
-        }
-
-        if ($this->container['per_page'] === null) {
-            $invalidProperties[] = "'per_page' can't be null";
-        }
-        if (($this->container['per_page'] > 50)) {
-            $invalidProperties[] = "invalid value for 'per_page', must be smaller than or equal to 50.";
-        }
-
-        if (($this->container['per_page'] < 1)) {
-            $invalidProperties[] = "invalid value for 'per_page', must be bigger than or equal to 1.";
-        }
-
-        if ($this->container['total_pages'] === null) {
-            $invalidProperties[] = "'total_pages' can't be null";
-        }
-        if (($this->container['total_pages'] < 0)) {
-            $invalidProperties[] = "invalid value for 'total_pages', must be bigger than or equal to 0.";
-        }
-
-        if ($this->container['total_count'] === null) {
-            $invalidProperties[] = "'total_count' can't be null";
-        }
-        if (($this->container['total_count'] < 0)) {
-            $invalidProperties[] = "invalid value for 'total_count', must be bigger than or equal to 0.";
-        }
-
-        if ($this->container['prev'] === null && !$this->isNullableSetToNull('prev')) {
-            $invalidProperties[] = "'prev' is required";
-        }
-        if (!is_null($this->container['prev']) && ($this->container['prev'] < 1)) {
-            $invalidProperties[] = "invalid value for 'prev', must be bigger than or equal to 1.";
-        }
-
         if ($this->container['next'] === null && !$this->isNullableSetToNull('next')) {
             $invalidProperties[] = "'next' is required";
         }
-        if (!is_null($this->container['next']) && ($this->container['next'] < 1)) {
-            $invalidProperties[] = "invalid value for 'next', must be bigger than or equal to 1.";
+        if ($this->container['previous'] === null && !$this->isNullableSetToNull('previous')) {
+            $invalidProperties[] = "'previous' is required";
         }
-
         return $invalidProperties;
     }
 
@@ -371,174 +303,9 @@ class Pagination implements ModelInterface, ArrayAccess, \JsonSerializable
 
 
     /**
-     * Gets page
-     *
-     * @return int
-     */
-    public function getPage()
-    {
-        return $this->container['page'];
-    }
-
-    /**
-     * Sets page
-     *
-     * @param int $page page
-     *
-     * @return self
-     */
-    public function setPage($page)
-    {
-        if (is_null($page)) {
-            throw new \InvalidArgumentException('non-nullable page cannot be null');
-        }
-        if (($page < 1)) {
-            throw new \InvalidArgumentException('invalid value for $page when calling Pagination., must be bigger than or equal to 1.');
-        }
-
-        $this->container['page'] = $page;
-
-        return $this;
-    }
-
-    /**
-     * Gets per_page
-     *
-     * @return int
-     */
-    public function getPerPage()
-    {
-        return $this->container['per_page'];
-    }
-
-    /**
-     * Sets per_page
-     *
-     * @param int $per_page per_page
-     *
-     * @return self
-     */
-    public function setPerPage($per_page)
-    {
-        if (is_null($per_page)) {
-            throw new \InvalidArgumentException('non-nullable per_page cannot be null');
-        }
-        if (($per_page > 50)) {
-            throw new \InvalidArgumentException('invalid value for $per_page when calling Pagination., must be smaller than or equal to 50.');
-        }
-        if (($per_page < 1)) {
-            throw new \InvalidArgumentException('invalid value for $per_page when calling Pagination., must be bigger than or equal to 1.');
-        }
-
-        $this->container['per_page'] = $per_page;
-
-        return $this;
-    }
-
-    /**
-     * Gets total_pages
-     *
-     * @return int
-     */
-    public function getTotalPages()
-    {
-        return $this->container['total_pages'];
-    }
-
-    /**
-     * Sets total_pages
-     *
-     * @param int $total_pages total_pages
-     *
-     * @return self
-     */
-    public function setTotalPages($total_pages)
-    {
-        if (is_null($total_pages)) {
-            throw new \InvalidArgumentException('non-nullable total_pages cannot be null');
-        }
-        if (($total_pages < 0)) {
-            throw new \InvalidArgumentException('invalid value for $total_pages when calling Pagination., must be bigger than or equal to 0.');
-        }
-
-        $this->container['total_pages'] = $total_pages;
-
-        return $this;
-    }
-
-    /**
-     * Gets total_count
-     *
-     * @return int
-     */
-    public function getTotalCount()
-    {
-        return $this->container['total_count'];
-    }
-
-    /**
-     * Sets total_count
-     *
-     * @param int $total_count total_count
-     *
-     * @return self
-     */
-    public function setTotalCount($total_count)
-    {
-        if (is_null($total_count)) {
-            throw new \InvalidArgumentException('non-nullable total_count cannot be null');
-        }
-        if (($total_count < 0)) {
-            throw new \InvalidArgumentException('invalid value for $total_count when calling Pagination., must be bigger than or equal to 0.');
-        }
-
-        $this->container['total_count'] = $total_count;
-
-        return $this;
-    }
-
-    /**
-     * Gets prev
-     *
-     * @return int|null
-     */
-    public function getPrev()
-    {
-        return $this->container['prev'];
-    }
-
-    /**
-     * Sets prev
-     *
-     * @param int|null $prev prev
-     *
-     * @return self
-     */
-    public function setPrev($prev)
-    {
-        if (is_null($prev)) {
-            array_push($this->openAPINullablesSetToNull, 'prev');
-        } else {
-            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
-            $index = array_search('prev', $nullablesSetToNull);
-            if ($index !== FALSE) {
-                unset($nullablesSetToNull[$index]);
-                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
-            }
-        }
-        if (!is_null($prev) && ($prev < 1)) {
-            throw new \InvalidArgumentException('invalid value for $prev when calling Pagination., must be bigger than or equal to 1.');
-        }
-
-        $this->container['prev'] = $prev;
-
-        return $this;
-    }
-
-    /**
      * Gets next
      *
-     * @return int|null
+     * @return string|null
      */
     public function getNext()
     {
@@ -548,7 +315,7 @@ class Pagination implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets next
      *
-     * @param int|null $next next
+     * @param string|null $next Opaque cursor for before, or null on the last page.
      *
      * @return self
      */
@@ -564,11 +331,41 @@ class Pagination implements ModelInterface, ArrayAccess, \JsonSerializable
                 $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
             }
         }
-        if (!is_null($next) && ($next < 1)) {
-            throw new \InvalidArgumentException('invalid value for $next when calling Pagination., must be bigger than or equal to 1.');
-        }
-
         $this->container['next'] = $next;
+
+        return $this;
+    }
+
+    /**
+     * Gets previous
+     *
+     * @return string|null
+     */
+    public function getPrevious()
+    {
+        return $this->container['previous'];
+    }
+
+    /**
+     * Sets previous
+     *
+     * @param string|null $previous Opaque cursor for after, or null on the first page.
+     *
+     * @return self
+     */
+    public function setPrevious($previous)
+    {
+        if (is_null($previous)) {
+            array_push($this->openAPINullablesSetToNull, 'previous');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('previous', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['previous'] = $previous;
 
         return $this;
     }

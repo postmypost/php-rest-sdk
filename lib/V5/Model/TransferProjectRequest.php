@@ -234,9 +234,7 @@ class TransferProjectRequest implements ModelInterface, ArrayAccess, \JsonSerial
         return self::$openAPIModelName;
     }
 
-    public const RULES_POST_PROJECT_CHANGE_OWNER = 'postProjectChangeOwner';
     public const RULES_POST_PROJECT_UPDATE = 'postProjectUpdate';
-    public const RULES_POST_PROJECT_DELETE = 'postProjectDelete';
     public const RULES_POST_PROJECT_PUBLICATION_MODERATION = 'postProjectPublicationModeration';
     public const RULES_POST_PROJECT_PUBLICATION_INDEX = 'postProjectPublicationIndex';
     public const RULES_POST_PROJECT_PUBLICATION_CREATE = 'postProjectPublicationCreate';
@@ -306,9 +304,7 @@ class TransferProjectRequest implements ModelInterface, ArrayAccess, \JsonSerial
     public function getRulesAllowableValues()
     {
         return [
-            self::RULES_POST_PROJECT_CHANGE_OWNER,
             self::RULES_POST_PROJECT_UPDATE,
-            self::RULES_POST_PROJECT_DELETE,
             self::RULES_POST_PROJECT_PUBLICATION_MODERATION,
             self::RULES_POST_PROJECT_PUBLICATION_INDEX,
             self::RULES_POST_PROJECT_PUBLICATION_CREATE,
@@ -491,7 +487,7 @@ class TransferProjectRequest implements ModelInterface, ArrayAccess, \JsonSerial
     /**
      * Sets rules
      *
-     * @param string[] $rules rules
+     * @param string[] $rules Permissions for staff. Ownership, transfer and project deletion cannot be delegated.
      *
      * @return self
      */

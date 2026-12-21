@@ -24,11 +24,10 @@ class V5ProjectsTest extends TestCase
         $settings = ['publication_time' => '12:30:00', 'substitute_hashtag_publication' => 0,
                      'substitute_hashtag_comment' => 0, 'hashtag_random' => 0, 'substitute_location_rule' => 0,
                      'hashtag_min' => null, 'hashtag_max' => null];
-        $pages = ['page' => 1, 'per_page' => 10, 'total_pages' => 1, 'total_count' => 1,
-                  'prev' => null, 'next' => null];
+        $pagination = ['next' => null, 'previous' => null];
         $handler = new MockHandler([
             new Response(201, [], json_encode($project)),
-            new Response(200, [], json_encode(['data' => [$project], 'pages' => $pages])),
+            new Response(200, [], json_encode(['data' => [$project], 'pagination' => $pagination])),
             new Response(200, [], json_encode($project)),
             new Response(200, [], json_encode($project)),
             new Response(200, [], json_encode($settings)),
@@ -42,16 +41,16 @@ class V5ProjectsTest extends TestCase
         self::assertSame('Bearer local-test', $create->getHeaderLine('Authorization'));
         self::assertSame($input, json_decode((string) $create->getBody(), true));
 
-        $result = $api->getProjects('-id', 1, 10);
+        $result = $api->getProjects(sort: 'name:asc,id:desc', limit: 10);
         $list = $handler->getLastRequest();
         self::assertSame('GET', $list->getMethod());
-        self::assertSame($host . '/projects?sort=-id&page=1&per_page=10&status=1', (string) $list->getUri());
+        self::assertSame($host . '/projects?sort=name:asc,id:desc&limit=10', rawurldecode((string) $list->getUri()));
         self::assertSame('Bearer local-test', $list->getHeaderLine('Authorization'));
         self::assertSame(1, $created->getId());
         self::assertEquals([$created], $result->getData());
-        self::assertTrue($result->getPages()->valid());
-        self::assertNull($result->getPages()->getNext());
-        self::assertNull($result->getPages()->getPrev());
+        self::assertTrue($result->getPagination()->valid());
+        self::assertNull($result->getPagination()->getNext());
+        self::assertNull($result->getPagination()->getPrevious());
 
         $api->updateProject(1, new UpdateProjectRequest(['color' => 0]));
         $edit = $handler->getLastRequest();
@@ -67,5 +66,31 @@ class V5ProjectsTest extends TestCase
         self::assertSame('PUT', $save->getMethod());
         self::assertSame($settings, json_decode((string) $save->getBody(), true));
         self::assertTrue($saved->valid());
+    }
+
+    public function testMemberIdsAndStandaloneCursors(): void
+    {
+        $host = 'http://127.0.0.1:18090/v5';
+        $config = (new Configuration())->setHost($host)->setAccessToken('local-test');
+        $member = ['project_id' => 12, 'id' => 1, 'user_id' => 2, 'name' => 'User 2',
+                   'access_type' => 2, 'user_type' => 1, 'rule_names' => ['postProjectPublicationIndex']];
+        $pagination = ['next' => 'next.cursor', 'previous' => 'prev.cursor'];
+        $handler = new MockHandler();
+        foreach ([[$member], [], [], [], []] as $data) {
+            $handler->append(new Response(200, [], json_encode(compact('data', 'pagination'))));
+        }
+        $api = new ProjectsApi(new Client(['handler' => $handler]), $config);
+        $url = static fn() => rawurldecode((string) $handler->getLastRequest()->getUri());
+        $page = $api->getProjectMembers(project_id: [12, 34], limit: 10);
+        self::assertSame(12, $page->getData()[0]->getProjectId());
+        self::assertSame($host . '/project-members?project_id=12,34&limit=10', $url());
+        $api->getProjectMembers(before: $page->getPagination()->getNext());
+        self::assertSame($host . '/project-members?before=next.cursor', $url());
+        $api->getProjectMembers(after: $page->getPagination()->getPrevious());
+        self::assertSame($host . '/project-members?after=prev.cursor', $url());
+        $api->getProjects(before: 'next.cursor');
+        self::assertSame($host . '/projects?before=next.cursor', $url());
+        $api->getProjects(after: 'prev.cursor');
+        self::assertSame($host . '/projects?after=prev.cursor', $url());
     }
 }

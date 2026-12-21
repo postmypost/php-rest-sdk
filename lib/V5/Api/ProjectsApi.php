@@ -2014,16 +2014,19 @@ class ProjectsApi
      *
      * List registered members
      *
-     * @param  int $id Project ID. (required)
+     * @param  int[]|null $project_id On the first request, provide 1 to 50 distinct project IDs separated by commas. (optional)
+     * @param  int|null $limit Page size for the first request. Defaults to 20 on the server. (optional)
+     * @param  string|null $before Send only pagination.next to retrieve the next page. (optional)
+     * @param  string|null $after Send only pagination.previous to retrieve the preceding page. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getProjectMembers'] to see the possible values for this operation
      *
      * @throws \Postmypost\RestSdk\V5\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
-     * @return \Postmypost\RestSdk\V5\Model\ProjectMember[]|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError
+     * @return \Postmypost\RestSdk\V5\Model\ProjectMembersResponse|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError
      */
-    public function getProjectMembers($id, string $contentType = self::contentTypes['getProjectMembers'][0])
+    public function getProjectMembers($project_id = null, $limit = null, $before = null, $after = null, string $contentType = self::contentTypes['getProjectMembers'][0])
     {
-        list($response) = $this->getProjectMembersWithHttpInfo($id, $contentType);
+        list($response) = $this->getProjectMembersWithHttpInfo($project_id, $limit, $before, $after, $contentType);
         return $response;
     }
 
@@ -2032,16 +2035,19 @@ class ProjectsApi
      *
      * List registered members
      *
-     * @param  int $id Project ID. (required)
+     * @param  int[]|null $project_id On the first request, provide 1 to 50 distinct project IDs separated by commas. (optional)
+     * @param  int|null $limit Page size for the first request. Defaults to 20 on the server. (optional)
+     * @param  string|null $before Send only pagination.next to retrieve the next page. (optional)
+     * @param  string|null $after Send only pagination.previous to retrieve the preceding page. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getProjectMembers'] to see the possible values for this operation
      *
      * @throws \Postmypost\RestSdk\V5\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
-     * @return array of \Postmypost\RestSdk\V5\Model\ProjectMember[]|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError, HTTP status code, HTTP response headers (array of strings)
+     * @return array of \Postmypost\RestSdk\V5\Model\ProjectMembersResponse|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError, HTTP status code, HTTP response headers (array of strings)
      */
-    public function getProjectMembersWithHttpInfo($id, string $contentType = self::contentTypes['getProjectMembers'][0])
+    public function getProjectMembersWithHttpInfo($project_id = null, $limit = null, $before = null, $after = null, string $contentType = self::contentTypes['getProjectMembers'][0])
     {
-        $request = $this->getProjectMembersRequest($id, $contentType);
+        $request = $this->getProjectMembersRequest($project_id, $limit, $before, $after, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -2070,7 +2076,7 @@ class ProjectsApi
             switch($statusCode) {
                 case 200:
                     return $this->handleResponseWithDataType(
-                        '\Postmypost\RestSdk\V5\Model\ProjectMember[]',
+                        '\Postmypost\RestSdk\V5\Model\ProjectMembersResponse',
                         $request,
                         $response,
                     );
@@ -2122,7 +2128,7 @@ class ProjectsApi
             }
 
             return $this->handleResponseWithDataType(
-                '\Postmypost\RestSdk\V5\Model\ProjectMember[]',
+                '\Postmypost\RestSdk\V5\Model\ProjectMembersResponse',
                 $request,
                 $response,
             );
@@ -2131,7 +2137,7 @@ class ProjectsApi
                 case 200:
                     $data = ObjectSerializer::deserialize(
                         $e->getResponseBody(),
-                        '\Postmypost\RestSdk\V5\Model\ProjectMember[]',
+                        '\Postmypost\RestSdk\V5\Model\ProjectMembersResponse',
                         $e->getResponseHeaders()
                     );
                     $e->setResponseObject($data);
@@ -2188,15 +2194,18 @@ class ProjectsApi
      *
      * List registered members
      *
-     * @param  int $id Project ID. (required)
+     * @param  int[]|null $project_id On the first request, provide 1 to 50 distinct project IDs separated by commas. (optional)
+     * @param  int|null $limit Page size for the first request. Defaults to 20 on the server. (optional)
+     * @param  string|null $before Send only pagination.next to retrieve the next page. (optional)
+     * @param  string|null $after Send only pagination.previous to retrieve the preceding page. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getProjectMembers'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function getProjectMembersAsync($id, string $contentType = self::contentTypes['getProjectMembers'][0])
+    public function getProjectMembersAsync($project_id = null, $limit = null, $before = null, $after = null, string $contentType = self::contentTypes['getProjectMembers'][0])
     {
-        return $this->getProjectMembersAsyncWithHttpInfo($id, $contentType)
+        return $this->getProjectMembersAsyncWithHttpInfo($project_id, $limit, $before, $after, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -2209,16 +2218,19 @@ class ProjectsApi
      *
      * List registered members
      *
-     * @param  int $id Project ID. (required)
+     * @param  int[]|null $project_id On the first request, provide 1 to 50 distinct project IDs separated by commas. (optional)
+     * @param  int|null $limit Page size for the first request. Defaults to 20 on the server. (optional)
+     * @param  string|null $before Send only pagination.next to retrieve the next page. (optional)
+     * @param  string|null $after Send only pagination.previous to retrieve the preceding page. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getProjectMembers'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function getProjectMembersAsyncWithHttpInfo($id, string $contentType = self::contentTypes['getProjectMembers'][0])
+    public function getProjectMembersAsyncWithHttpInfo($project_id = null, $limit = null, $before = null, $after = null, string $contentType = self::contentTypes['getProjectMembers'][0])
     {
-        $returnType = '\Postmypost\RestSdk\V5\Model\ProjectMember[]';
-        $request = $this->getProjectMembersRequest($id, $contentType);
+        $returnType = '\Postmypost\RestSdk\V5\Model\ProjectMembersResponse';
+        $request = $this->getProjectMembersRequest($project_id, $limit, $before, $after, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -2267,43 +2279,86 @@ class ProjectsApi
     /**
      * Create request for operation 'getProjectMembers'
      *
-     * @param  int $id Project ID. (required)
+     * @param  int[]|null $project_id On the first request, provide 1 to 50 distinct project IDs separated by commas. (optional)
+     * @param  int|null $limit Page size for the first request. Defaults to 20 on the server. (optional)
+     * @param  string|null $before Send only pagination.next to retrieve the next page. (optional)
+     * @param  string|null $after Send only pagination.previous to retrieve the preceding page. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getProjectMembers'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Psr7\Request
      */
-    public function getProjectMembersRequest($id, string $contentType = self::contentTypes['getProjectMembers'][0])
+    public function getProjectMembersRequest($project_id = null, $limit = null, $before = null, $after = null, string $contentType = self::contentTypes['getProjectMembers'][0])
     {
 
-        // verify the required parameter 'id' is set
-        if ($id === null || (is_array($id) && count($id) === 0)) {
-            throw new \InvalidArgumentException(
-                'Missing the required parameter $id when calling getProjectMembers'
-            );
+        if ($project_id !== null && count($project_id) > 50) {
+            throw new \InvalidArgumentException('invalid value for "$project_id" when calling ProjectsApi.getProjectMembers, number of items must be less than or equal to 50.');
         }
-        if ($id < 1) {
-            throw new \InvalidArgumentException('invalid value for "$id" when calling ProjectsApi.getProjectMembers, must be bigger than or equal to 1.');
+        if ($project_id !== null && count($project_id) < 1) {
+            throw new \InvalidArgumentException('invalid value for "$project_id" when calling ProjectsApi.getProjectMembers, number of items must be greater than or equal to 1.');
+        }
+
+        if ($limit !== null && $limit > 50) {
+            throw new \InvalidArgumentException('invalid value for "$limit" when calling ProjectsApi.getProjectMembers, must be smaller than or equal to 50.');
+        }
+        if ($limit !== null && $limit < 1) {
+            throw new \InvalidArgumentException('invalid value for "$limit" when calling ProjectsApi.getProjectMembers, must be bigger than or equal to 1.');
+        }
+
+        if ($before !== null && strlen($before) < 1) {
+            throw new \InvalidArgumentException('invalid length for "$before" when calling ProjectsApi.getProjectMembers, must be bigger than or equal to 1.');
+        }
+
+        if ($after !== null && strlen($after) < 1) {
+            throw new \InvalidArgumentException('invalid length for "$after" when calling ProjectsApi.getProjectMembers, must be bigger than or equal to 1.');
         }
 
 
-        $resourcePath = '/projects/{id}/members';
+        $resourcePath = '/project-members';
         $formParams = [];
         $queryParams = [];
         $headerParams = [];
         $httpBody = '';
         $multipart = false;
 
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $project_id,
+            'project_id', // param base name
+            'array', // openApiType
+            'form', // style
+            false, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $limit,
+            'limit', // param base name
+            'integer', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $before,
+            'before', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $after,
+            'after', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
 
 
-        // path params
-        if ($id !== null) {
-            $resourcePath = str_replace(
-                '{id}',
-                ObjectSerializer::toPathValue($id),
-                $resourcePath
-            );
-        }
 
 
         $headers = $this->headerSelector->selectHeaders(
@@ -2730,21 +2785,22 @@ class ProjectsApi
      *
      * List projects
      *
-     * @param  string|null $sort Sort by id, name, timezone_id or personal position. Separate keys with commas and prefix descending keys with a minus sign. (optional, default to 'name')
-     * @param  int|null $page Page number, starting at 1. (optional, default to 1)
-     * @param  int|null $per_page Number of projects per page. (optional, default to 20)
-     * @param  int|null $status Choose active (1) or archived (2) projects. (optional, default to 1)
+     * @param  string|null $sort Comma-separated fields with explicit asc or desc direction. Choose name, timezone_id, position or id once each. Defaults to name:asc with id as a tie-breaker. Use position:asc,name:asc for drag and drop. (optional)
+     * @param  int|null $status Choose active (1) or archived (2) projects. Defaults to active on the server. (optional)
      * @param  int|null $id Filter by project ID. (optional)
      * @param  string|null $name Find a substring of the project name. (optional)
+     * @param  int|null $limit Page size for the first request. Defaults to 20 on the server. (optional)
+     * @param  string|null $before Send only pagination.next to retrieve the next page. (optional)
+     * @param  string|null $after Send only pagination.previous to retrieve the preceding page. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getProjects'] to see the possible values for this operation
      *
      * @throws \Postmypost\RestSdk\V5\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
-     * @return \Postmypost\RestSdk\V5\Model\ProjectsResponse|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError
+     * @return \Postmypost\RestSdk\V5\Model\ProjectsResponse|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError
      */
-    public function getProjects($sort = 'name', $page = 1, $per_page = 20, $status = 1, $id = null, $name = null, string $contentType = self::contentTypes['getProjects'][0])
+    public function getProjects($sort = null, $status = null, $id = null, $name = null, $limit = null, $before = null, $after = null, string $contentType = self::contentTypes['getProjects'][0])
     {
-        list($response) = $this->getProjectsWithHttpInfo($sort, $page, $per_page, $status, $id, $name, $contentType);
+        list($response) = $this->getProjectsWithHttpInfo($sort, $status, $id, $name, $limit, $before, $after, $contentType);
         return $response;
     }
 
@@ -2753,21 +2809,22 @@ class ProjectsApi
      *
      * List projects
      *
-     * @param  string|null $sort Sort by id, name, timezone_id or personal position. Separate keys with commas and prefix descending keys with a minus sign. (optional, default to 'name')
-     * @param  int|null $page Page number, starting at 1. (optional, default to 1)
-     * @param  int|null $per_page Number of projects per page. (optional, default to 20)
-     * @param  int|null $status Choose active (1) or archived (2) projects. (optional, default to 1)
+     * @param  string|null $sort Comma-separated fields with explicit asc or desc direction. Choose name, timezone_id, position or id once each. Defaults to name:asc with id as a tie-breaker. Use position:asc,name:asc for drag and drop. (optional)
+     * @param  int|null $status Choose active (1) or archived (2) projects. Defaults to active on the server. (optional)
      * @param  int|null $id Filter by project ID. (optional)
      * @param  string|null $name Find a substring of the project name. (optional)
+     * @param  int|null $limit Page size for the first request. Defaults to 20 on the server. (optional)
+     * @param  string|null $before Send only pagination.next to retrieve the next page. (optional)
+     * @param  string|null $after Send only pagination.previous to retrieve the preceding page. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getProjects'] to see the possible values for this operation
      *
      * @throws \Postmypost\RestSdk\V5\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
-     * @return array of \Postmypost\RestSdk\V5\Model\ProjectsResponse|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError, HTTP status code, HTTP response headers (array of strings)
+     * @return array of \Postmypost\RestSdk\V5\Model\ProjectsResponse|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError|\Postmypost\RestSdk\V5\Model\ApiError, HTTP status code, HTTP response headers (array of strings)
      */
-    public function getProjectsWithHttpInfo($sort = 'name', $page = 1, $per_page = 20, $status = 1, $id = null, $name = null, string $contentType = self::contentTypes['getProjects'][0])
+    public function getProjectsWithHttpInfo($sort = null, $status = null, $id = null, $name = null, $limit = null, $before = null, $after = null, string $contentType = self::contentTypes['getProjects'][0])
     {
-        $request = $this->getProjectsRequest($sort, $page, $per_page, $status, $id, $name, $contentType);
+        $request = $this->getProjectsRequest($sort, $status, $id, $name, $limit, $before, $after, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -2813,6 +2870,12 @@ class ProjectsApi
                         $response,
                     );
                 case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Postmypost\RestSdk\V5\Model\ApiError',
+                        $request,
+                        $response,
+                    );
+                case 422:
                     return $this->handleResponseWithDataType(
                         '\Postmypost\RestSdk\V5\Model\ApiError',
                         $request,
@@ -2880,6 +2943,14 @@ class ProjectsApi
                     );
                     $e->setResponseObject($data);
                     throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Postmypost\RestSdk\V5\Model\ApiError',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
                 case 500:
                     $data = ObjectSerializer::deserialize(
                         $e->getResponseBody(),
@@ -2900,20 +2971,21 @@ class ProjectsApi
      *
      * List projects
      *
-     * @param  string|null $sort Sort by id, name, timezone_id or personal position. Separate keys with commas and prefix descending keys with a minus sign. (optional, default to 'name')
-     * @param  int|null $page Page number, starting at 1. (optional, default to 1)
-     * @param  int|null $per_page Number of projects per page. (optional, default to 20)
-     * @param  int|null $status Choose active (1) or archived (2) projects. (optional, default to 1)
+     * @param  string|null $sort Comma-separated fields with explicit asc or desc direction. Choose name, timezone_id, position or id once each. Defaults to name:asc with id as a tie-breaker. Use position:asc,name:asc for drag and drop. (optional)
+     * @param  int|null $status Choose active (1) or archived (2) projects. Defaults to active on the server. (optional)
      * @param  int|null $id Filter by project ID. (optional)
      * @param  string|null $name Find a substring of the project name. (optional)
+     * @param  int|null $limit Page size for the first request. Defaults to 20 on the server. (optional)
+     * @param  string|null $before Send only pagination.next to retrieve the next page. (optional)
+     * @param  string|null $after Send only pagination.previous to retrieve the preceding page. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getProjects'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function getProjectsAsync($sort = 'name', $page = 1, $per_page = 20, $status = 1, $id = null, $name = null, string $contentType = self::contentTypes['getProjects'][0])
+    public function getProjectsAsync($sort = null, $status = null, $id = null, $name = null, $limit = null, $before = null, $after = null, string $contentType = self::contentTypes['getProjects'][0])
     {
-        return $this->getProjectsAsyncWithHttpInfo($sort, $page, $per_page, $status, $id, $name, $contentType)
+        return $this->getProjectsAsyncWithHttpInfo($sort, $status, $id, $name, $limit, $before, $after, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -2926,21 +2998,22 @@ class ProjectsApi
      *
      * List projects
      *
-     * @param  string|null $sort Sort by id, name, timezone_id or personal position. Separate keys with commas and prefix descending keys with a minus sign. (optional, default to 'name')
-     * @param  int|null $page Page number, starting at 1. (optional, default to 1)
-     * @param  int|null $per_page Number of projects per page. (optional, default to 20)
-     * @param  int|null $status Choose active (1) or archived (2) projects. (optional, default to 1)
+     * @param  string|null $sort Comma-separated fields with explicit asc or desc direction. Choose name, timezone_id, position or id once each. Defaults to name:asc with id as a tie-breaker. Use position:asc,name:asc for drag and drop. (optional)
+     * @param  int|null $status Choose active (1) or archived (2) projects. Defaults to active on the server. (optional)
      * @param  int|null $id Filter by project ID. (optional)
      * @param  string|null $name Find a substring of the project name. (optional)
+     * @param  int|null $limit Page size for the first request. Defaults to 20 on the server. (optional)
+     * @param  string|null $before Send only pagination.next to retrieve the next page. (optional)
+     * @param  string|null $after Send only pagination.previous to retrieve the preceding page. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getProjects'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function getProjectsAsyncWithHttpInfo($sort = 'name', $page = 1, $per_page = 20, $status = 1, $id = null, $name = null, string $contentType = self::contentTypes['getProjects'][0])
+    public function getProjectsAsyncWithHttpInfo($sort = null, $status = null, $id = null, $name = null, $limit = null, $before = null, $after = null, string $contentType = self::contentTypes['getProjects'][0])
     {
         $returnType = '\Postmypost\RestSdk\V5\Model\ProjectsResponse';
-        $request = $this->getProjectsRequest($sort, $page, $per_page, $status, $id, $name, $contentType);
+        $request = $this->getProjectsRequest($sort, $status, $id, $name, $limit, $before, $after, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -2989,36 +3062,23 @@ class ProjectsApi
     /**
      * Create request for operation 'getProjects'
      *
-     * @param  string|null $sort Sort by id, name, timezone_id or personal position. Separate keys with commas and prefix descending keys with a minus sign. (optional, default to 'name')
-     * @param  int|null $page Page number, starting at 1. (optional, default to 1)
-     * @param  int|null $per_page Number of projects per page. (optional, default to 20)
-     * @param  int|null $status Choose active (1) or archived (2) projects. (optional, default to 1)
+     * @param  string|null $sort Comma-separated fields with explicit asc or desc direction. Choose name, timezone_id, position or id once each. Defaults to name:asc with id as a tie-breaker. Use position:asc,name:asc for drag and drop. (optional)
+     * @param  int|null $status Choose active (1) or archived (2) projects. Defaults to active on the server. (optional)
      * @param  int|null $id Filter by project ID. (optional)
      * @param  string|null $name Find a substring of the project name. (optional)
+     * @param  int|null $limit Page size for the first request. Defaults to 20 on the server. (optional)
+     * @param  string|null $before Send only pagination.next to retrieve the next page. (optional)
+     * @param  string|null $after Send only pagination.previous to retrieve the preceding page. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getProjects'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Psr7\Request
      */
-    public function getProjectsRequest($sort = 'name', $page = 1, $per_page = 20, $status = 1, $id = null, $name = null, string $contentType = self::contentTypes['getProjects'][0])
+    public function getProjectsRequest($sort = null, $status = null, $id = null, $name = null, $limit = null, $before = null, $after = null, string $contentType = self::contentTypes['getProjects'][0])
     {
 
-        if ($sort !== null && !preg_match("/^-?(id|name|timezone_id|position)(,-?(id|name|timezone_id|position)){0,3}$/", $sort)) {
-            throw new \InvalidArgumentException("invalid value for \"sort\" when calling ProjectsApi.getProjects, must conform to the pattern /^-?(id|name|timezone_id|position)(,-?(id|name|timezone_id|position)){0,3}$/.");
-        }
-
-        if ($page !== null && $page > 2147483647) {
-            throw new \InvalidArgumentException('invalid value for "$page" when calling ProjectsApi.getProjects, must be smaller than or equal to 2147483647.');
-        }
-        if ($page !== null && $page < 1) {
-            throw new \InvalidArgumentException('invalid value for "$page" when calling ProjectsApi.getProjects, must be bigger than or equal to 1.');
-        }
-
-        if ($per_page !== null && $per_page > 50) {
-            throw new \InvalidArgumentException('invalid value for "$per_page" when calling ProjectsApi.getProjects, must be smaller than or equal to 50.');
-        }
-        if ($per_page !== null && $per_page < 1) {
-            throw new \InvalidArgumentException('invalid value for "$per_page" when calling ProjectsApi.getProjects, must be bigger than or equal to 1.');
+        if ($sort !== null && strlen($sort) < 1) {
+            throw new \InvalidArgumentException('invalid length for "$sort" when calling ProjectsApi.getProjects, must be bigger than or equal to 1.');
         }
 
 
@@ -3031,6 +3091,21 @@ class ProjectsApi
         }
         if ($name !== null && strlen($name) < 1) {
             throw new \InvalidArgumentException('invalid length for "$name" when calling ProjectsApi.getProjects, must be bigger than or equal to 1.');
+        }
+
+        if ($limit !== null && $limit > 50) {
+            throw new \InvalidArgumentException('invalid value for "$limit" when calling ProjectsApi.getProjects, must be smaller than or equal to 50.');
+        }
+        if ($limit !== null && $limit < 1) {
+            throw new \InvalidArgumentException('invalid value for "$limit" when calling ProjectsApi.getProjects, must be bigger than or equal to 1.');
+        }
+
+        if ($before !== null && strlen($before) < 1) {
+            throw new \InvalidArgumentException('invalid length for "$before" when calling ProjectsApi.getProjects, must be bigger than or equal to 1.');
+        }
+
+        if ($after !== null && strlen($after) < 1) {
+            throw new \InvalidArgumentException('invalid length for "$after" when calling ProjectsApi.getProjects, must be bigger than or equal to 1.');
         }
 
 
@@ -3046,24 +3121,6 @@ class ProjectsApi
             $sort,
             'sort', // param base name
             'string', // openApiType
-            'form', // style
-            true, // explode
-            false // required
-        ) ?? []);
-        // query params
-        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
-            $page,
-            'page', // param base name
-            'integer', // openApiType
-            'form', // style
-            true, // explode
-            false // required
-        ) ?? []);
-        // query params
-        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
-            $per_page,
-            'per_page', // param base name
-            'integer', // openApiType
             'form', // style
             true, // explode
             false // required
@@ -3090,6 +3147,33 @@ class ProjectsApi
         $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
             $name,
             'name', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $limit,
+            'limit', // param base name
+            'integer', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $before,
+            'before', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $after,
+            'after', // param base name
             'string', // openApiType
             'form', // style
             true, // explode

@@ -62,7 +62,8 @@ class ProjectMember implements ModelInterface, ArrayAccess, \JsonSerializable
         'name' => 'string',
         'access_type' => 'int',
         'user_type' => 'int',
-        'rule_names' => 'string[]'
+        'rule_names' => 'string[]',
+        'project_id' => 'int'
     ];
 
     /**
@@ -78,7 +79,8 @@ class ProjectMember implements ModelInterface, ArrayAccess, \JsonSerializable
         'name' => null,
         'access_type' => null,
         'user_type' => null,
-        'rule_names' => null
+        'rule_names' => null,
+        'project_id' => null
     ];
 
     /**
@@ -92,7 +94,8 @@ class ProjectMember implements ModelInterface, ArrayAccess, \JsonSerializable
         'name' => false,
         'access_type' => false,
         'user_type' => false,
-        'rule_names' => false
+        'rule_names' => false,
+        'project_id' => false
     ];
 
     /**
@@ -186,7 +189,8 @@ class ProjectMember implements ModelInterface, ArrayAccess, \JsonSerializable
         'name' => 'name',
         'access_type' => 'access_type',
         'user_type' => 'user_type',
-        'rule_names' => 'rule_names'
+        'rule_names' => 'rule_names',
+        'project_id' => 'project_id'
     ];
 
     /**
@@ -200,7 +204,8 @@ class ProjectMember implements ModelInterface, ArrayAccess, \JsonSerializable
         'name' => 'setName',
         'access_type' => 'setAccessType',
         'user_type' => 'setUserType',
-        'rule_names' => 'setRuleNames'
+        'rule_names' => 'setRuleNames',
+        'project_id' => 'setProjectId'
     ];
 
     /**
@@ -214,7 +219,8 @@ class ProjectMember implements ModelInterface, ArrayAccess, \JsonSerializable
         'name' => 'getName',
         'access_type' => 'getAccessType',
         'user_type' => 'getUserType',
-        'rule_names' => 'getRuleNames'
+        'rule_names' => 'getRuleNames',
+        'project_id' => 'getProjectId'
     ];
 
     /**
@@ -310,6 +316,7 @@ class ProjectMember implements ModelInterface, ArrayAccess, \JsonSerializable
         $this->setIfExists('access_type', $data ?? [], null);
         $this->setIfExists('user_type', $data ?? [], null);
         $this->setIfExists('rule_names', $data ?? [], null);
+        $this->setIfExists('project_id', $data ?? [], null);
     }
 
     /**
@@ -383,6 +390,13 @@ class ProjectMember implements ModelInterface, ArrayAccess, \JsonSerializable
         if ($this->container['rule_names'] === null) {
             $invalidProperties[] = "'rule_names' can't be null";
         }
+        if ($this->container['project_id'] === null) {
+            $invalidProperties[] = "'project_id' can't be null";
+        }
+        if (($this->container['project_id'] < 1)) {
+            $invalidProperties[] = "invalid value for 'project_id', must be bigger than or equal to 1.";
+        }
+
         return $invalidProperties;
     }
 
@@ -584,6 +598,37 @@ class ProjectMember implements ModelInterface, ArrayAccess, \JsonSerializable
             throw new \InvalidArgumentException('non-nullable rule_names cannot be null');
         }
         $this->container['rule_names'] = $rule_names;
+
+        return $this;
+    }
+
+    /**
+     * Gets project_id
+     *
+     * @return int
+     */
+    public function getProjectId()
+    {
+        return $this->container['project_id'];
+    }
+
+    /**
+     * Sets project_id
+     *
+     * @param int $project_id project_id
+     *
+     * @return self
+     */
+    public function setProjectId($project_id)
+    {
+        if (is_null($project_id)) {
+            throw new \InvalidArgumentException('non-nullable project_id cannot be null');
+        }
+        if (($project_id < 1)) {
+            throw new \InvalidArgumentException('invalid value for $project_id when calling ProjectMember., must be bigger than or equal to 1.');
+        }
+
+        $this->container['project_id'] = $project_id;
 
         return $this;
     }

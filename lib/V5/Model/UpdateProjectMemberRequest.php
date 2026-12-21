@@ -236,9 +236,7 @@ class UpdateProjectMemberRequest implements ModelInterface, ArrayAccess, \JsonSe
 
     public const USER_TYPE_NUMBER_1 = 1;
     public const USER_TYPE_NUMBER_2 = 2;
-    public const RULE_NAMES_POST_PROJECT_CHANGE_OWNER = 'postProjectChangeOwner';
     public const RULE_NAMES_POST_PROJECT_UPDATE = 'postProjectUpdate';
-    public const RULE_NAMES_POST_PROJECT_DELETE = 'postProjectDelete';
     public const RULE_NAMES_POST_PROJECT_PUBLICATION_MODERATION = 'postProjectPublicationModeration';
     public const RULE_NAMES_POST_PROJECT_PUBLICATION_INDEX = 'postProjectPublicationIndex';
     public const RULE_NAMES_POST_PROJECT_PUBLICATION_CREATE = 'postProjectPublicationCreate';
@@ -321,9 +319,7 @@ class UpdateProjectMemberRequest implements ModelInterface, ArrayAccess, \JsonSe
     public function getRuleNamesAllowableValues()
     {
         return [
-            self::RULE_NAMES_POST_PROJECT_CHANGE_OWNER,
             self::RULE_NAMES_POST_PROJECT_UPDATE,
-            self::RULE_NAMES_POST_PROJECT_DELETE,
             self::RULE_NAMES_POST_PROJECT_PUBLICATION_MODERATION,
             self::RULE_NAMES_POST_PROJECT_PUBLICATION_INDEX,
             self::RULE_NAMES_POST_PROJECT_PUBLICATION_CREATE,
@@ -514,7 +510,7 @@ class UpdateProjectMemberRequest implements ModelInterface, ArrayAccess, \JsonSe
     /**
      * Sets rule_names
      *
-     * @param string[] $rule_names rule_names
+     * @param string[] $rule_names Permissions for staff. Ownership, transfer and project deletion cannot be delegated.
      *
      * @return self
      */
