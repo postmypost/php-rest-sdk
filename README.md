@@ -29,6 +29,31 @@ Install the SDK via Composer.
  composer require postmypost/php-rest-sdk
 ```
 
+## API v5 local preview
+
+The existing client uses v4.1. The separate v5 client is generated from
+`rest-v5.yaml` with OpenAPI Generator 7.28.0. Start the local Go API and
+set `API_TOKEN` to its test token. Override the server URL as shown below.
+This example creates a project and lists the newest projects first.
+
+```php
+<?php
+require 'vendor/autoload.php';
+
+use Postmypost\RestSdk\V5\Api\ProjectsApi;
+use Postmypost\RestSdk\V5\Configuration;
+use Postmypost\RestSdk\V5\Model\CreateProjectRequest;
+
+$config = (new Configuration())
+    ->setHost('http://127.0.0.1:18090/v5')
+    ->setAccessToken(getenv('API_TOKEN'));
+$projects = new ProjectsApi(null, $config);
+$created = $projects->createProject(new CreateProjectRequest(['name' => 'Preview', 'timezone_id' => 528]));
+$page = $projects->getProjects('-id', 1, 10);
+```
+
+Run the offline test with `vendor/bin/phpunit test/Api/V5ProjectsTest.php`.
+
 ## Usage Example
 
 ### Scheduling publication
