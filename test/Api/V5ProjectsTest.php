@@ -68,7 +68,7 @@ class V5ProjectsTest extends TestCase
         self::assertTrue($saved->valid());
     }
 
-    public function testMemberIdsAndStandaloneCursors(): void
+    public function testProjectMembersAndStandaloneCursors(): void
     {
         $host = 'http://127.0.0.1:18090/v5';
         $config = (new Configuration())->setHost($host)->setAccessToken('local-test');
@@ -81,16 +81,20 @@ class V5ProjectsTest extends TestCase
         }
         $api = new ProjectsApi(new Client(['handler' => $handler]), $config);
         $url = static fn() => rawurldecode((string) $handler->getLastRequest()->getUri());
-        $page = $api->getProjectMembers(project_id: [12, 34], limit: 10);
+        $page = $api->getProjectMembers(12, limit: 10);
         self::assertSame(12, $page->getData()[0]->getProjectId());
-        self::assertSame($host . '/project-members?project_id=12,34&limit=10', $url());
-        $api->getProjectMembers(before: $page->getPagination()->getNext());
-        self::assertSame($host . '/project-members?before=next.cursor', $url());
-        $api->getProjectMembers(after: $page->getPagination()->getPrevious());
-        self::assertSame($host . '/project-members?after=prev.cursor', $url());
+        self::assertSame($host . '/projects/12/members?limit=10', $url());
+        $api->getProjectMembers(12, before: $page->getPagination()->getNext());
+        self::assertSame($host . '/projects/12/members?before=next.cursor', $url());
+        $api->getProjectMembers(12, after: $page->getPagination()->getPrevious());
+        self::assertSame($host . '/projects/12/members?after=prev.cursor', $url());
         $api->getProjects(before: 'next.cursor');
         self::assertSame($host . '/projects?before=next.cursor', $url());
         $api->getProjects(after: 'prev.cursor');
         self::assertSame($host . '/projects?after=prev.cursor', $url());
+        $handler->append(new Response(204));
+        $api->removeProjectMember(12, 2);
+        self::assertSame('DELETE', $handler->getLastRequest()->getMethod());
+        self::assertSame($host . '/projects/12/members/2', $url());
     }
 }
