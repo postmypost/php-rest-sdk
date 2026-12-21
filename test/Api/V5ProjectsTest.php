@@ -3,11 +3,15 @@
 namespace Postmypost\RestSdk\Test\Api;
 
 use GuzzleHttp\Client;
+use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Postmypost\RestSdk\V5\Api\ProjectsApi;
+use Postmypost\RestSdk\V5\Api\TimezonesApi;
+use Postmypost\RestSdk\V5\ApiException;
 use Postmypost\RestSdk\V5\Configuration;
+use Postmypost\RestSdk\V5\Model\ProjectSummary;
 use Postmypost\RestSdk\V5\Model\CreateProjectRequest;
 use Postmypost\RestSdk\V5\Model\CreateProjectInvitationRequest;
 use Postmypost\RestSdk\V5\Model\ProjectRuleName;
@@ -26,45 +30,55 @@ class V5ProjectsTest extends TestCase
         $settings = ['publication_time' => '12:30:00', 'substitute_hashtag_publication' => 0,
                      'substitute_hashtag_comment' => 0, 'hashtag_random' => 0, 'substitute_location_rule' => 0,
                      'hashtag_min' => null, 'hashtag_max' => null];
+        $detail = $project + ['settings' => $settings];
+        $order = str_repeat('a', 64);
         $pagination = ['next' => null, 'previous' => null];
         $handler = new MockHandler([
-            new Response(201, [], json_encode($project)),
-            new Response(200, [], json_encode(['data' => [$project], 'pagination' => $pagination])),
-            new Response(200, [], json_encode($project)),
-            new Response(200, [], json_encode($project)),
-            new Response(200, [], json_encode($project + ['settings' => $settings])),
-            new Response(200, [], json_encode($project + ['settings' => $settings])),
+            new Response(201, ['Etag' => '"v1"'], json_encode($detail)),
+            new Response(200, ['X-Order-Version' => $order], json_encode(['data' => [$project], 'pagination' => $pagination])),
+            new Response(200, [], json_encode($detail)),
+            new Response(200, [], json_encode($detail)),
+            new Response(200, [], json_encode($detail)),
+            new Response(200, [], json_encode($detail)),
         ]);
         $api = new ProjectsApi(new Client(['handler' => $handler]), $config);
 
-        $created = $api->createProject(new CreateProjectRequest($input));
+        [$created, , $headers] = $api->createProjectWithHttpInfo(
+            create_project_request: new CreateProjectRequest($input), idempotency_key: 'create-1', accept_language: 'ru',
+        );
         $create = $handler->getLastRequest();
         self::assertSame('POST', $create->getMethod());
+        self::assertSame('create-1', $create->getHeaderLine('Idempotency-Key'));
+        self::assertSame('ru', $create->getHeaderLine('Accept-Language'));
         self::assertSame($host . '/projects', (string) $create->getUri());
         self::assertSame('Bearer local-test', $create->getHeaderLine('Authorization'));
         self::assertSame($input, json_decode((string) $create->getBody(), true));
 
-        $result = $api->getProjects(sort: 'name:asc,id:desc', limit: 10);
+        [$result, , $listHeaders] = $api->getProjectsWithHttpInfo(sort: 'name:asc,id:desc', limit: 10);
         $list = $handler->getLastRequest();
         self::assertSame('GET', $list->getMethod());
         self::assertSame($host . '/projects?sort=name:asc,id:desc&limit=10', rawurldecode((string) $list->getUri()));
         self::assertSame('Bearer local-test', $list->getHeaderLine('Authorization'));
         self::assertSame(1, $created->getId());
-        self::assertEquals([$created], $result->getData());
+        self::assertSame($order, $listHeaders['X-Order-Version'][0]);
+        self::assertTrue($created->getSettings()->valid());
+        self::assertInstanceOf(ProjectSummary::class, $result->getData()[0]);
+        self::assertEquals($project, json_decode(json_encode($result->getData()[0]), true));
         self::assertTrue($result->getPagination()->valid());
         self::assertNull($result->getPagination()->getNext());
         self::assertNull($result->getPagination()->getPrevious());
 
-        $api->updateProject(1, new UpdateProjectRequest(['color' => 0]));
+        $api->updateProject(id: 1, update_project_request: new UpdateProjectRequest(['color' => 0]),
+            if_match: $headers['Etag'][0]);
         $edit = $handler->getLastRequest();
         self::assertSame('PATCH', $edit->getMethod());
+        self::assertSame('"v1"', $edit->getHeaderLine('If-Match'));
         self::assertSame(['color' => 0], json_decode((string) $edit->getBody(), true));
 
         $api->updateProject(1, new UpdateProjectRequest(['avatar_file_id' => null]));
         $clear = $handler->getLastRequest();
         self::assertSame(['avatar_file_id' => null], json_decode((string) $clear->getBody(), true));
 
-        self::assertNull($result->getData()[0]->getSettings());
         $api->updateProject(1, new UpdateProjectRequest([
             'settings' => new ProjectSettingsPatch(['hashtag_min' => 0]),
         ]));
@@ -76,11 +90,12 @@ class V5ProjectsTest extends TestCase
             'settings' => new ProjectSettingsPatch($limits),
             'previous_index' => 1,
             'current_index' => 0,
+            'order_version' => $order,
         ]));
         $save = $handler->getLastRequest();
         self::assertSame('PATCH', $save->getMethod());
         self::assertSame($host . '/projects/1', (string) $save->getUri());
-        self::assertSame(['settings' => $limits, 'previous_index' => 1, 'current_index' => 0],
+        self::assertSame(['settings' => $limits, 'previous_index' => 1, 'current_index' => 0, 'order_version' => $order],
             json_decode((string) $save->getBody(), true));
         self::assertTrue($saved->getSettings()->valid());
         self::assertNull($saved->getSettings()->getHashtagMin());
@@ -181,5 +196,35 @@ class V5ProjectsTest extends TestCase
             'email' => $input['email'], 'rule_names' => [$rules[1]->getName()],
         ]));
         self::assertSame($input, json_decode((string) $handler->getLastRequest()->getBody(), true));
+    }
+
+    public function testTimezonesAndFieldErrors(): void
+    {
+        $host = 'http://127.0.0.1:18090/v5';
+        $config = (new Configuration())->setHost($host)->setAccessToken('local-test');
+        $page = ['data' => [['id' => 1, 'name' => 'Asia/Kathmandu', 'utc_offset' => 5.75]],
+                 'pagination' => ['next' => 'next.cursor', 'previous' => null]];
+        $error = ['name' => 'UnprocessableEntityError', 'code' => 'validation_failed', 'status' => 422,
+                  'message' => 'Validation failed.', 'errors' => [
+                      ['field' => 'settings.hashtag_max', 'code' => 'max', 'message' => 'Too large.', 'params' => ['max' => 30]],
+                  ]];
+        $handler = new MockHandler([
+            new Response(200, ['X-Request-Id' => 'req-1'], json_encode($page)),
+            new Response(200, [], json_encode($page)),
+            new Response(422, ['Content-Type' => 'application/json'], json_encode($error)),
+        ]);
+        $client = new Client(['handler' => HandlerStack::create($handler)]);
+        $zones = new TimezonesApi($client, $config);
+        [$first, , $headers] = $zones->getTimezonesWithHttpInfo(name: 'Asia', limit: 1);
+        self::assertSame('req-1', $headers['X-Request-Id'][0]);
+        self::assertSame(5.75, $first->getData()[0]->getUtcOffset());
+        $zones->getTimezones(before: $first->getPagination()->getNext());
+        self::assertSame($host . '/timezones?before=next.cursor', (string) $handler->getLastRequest()->getUri());
+        try {
+            (new ProjectsApi($client, $config))->updateProject(id: 1, update_project_request: new UpdateProjectRequest(['color' => 1]));
+            self::fail('Expected an API exception');
+        } catch (ApiException $e) {
+            self::assertEquals($error, json_decode(json_encode($e->getResponseObject()), true));
+        }
     }
 }

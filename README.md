@@ -33,17 +33,21 @@ Install the SDK via Composer.
 
 Run `composer install` in this checkout and run the example from its root.
 
+Use named arguments for optional parameters. Preview.4 adds headers that
+can shift positional arguments in older v5 calls.
+
 The existing client uses v4.1. The separate v5 client is generated from
 `rest-v5.yaml` with OpenAPI Generator 7.28.0. Start the local Go API and
 set `API_TOKEN` to its test token. Override the server URL as shown below.
-This example creates a project, updates its publishing settings and sends
-an invitation. The local preview captures the email in Mailpit.
+This example chooses a time zone, creates a project, updates its settings
+and sends an invitation. The local preview captures the email in Mailpit.
 
 ```php
 <?php
 require 'vendor/autoload.php';
 
 use Postmypost\RestSdk\V5\Api\ProjectsApi;
+use Postmypost\RestSdk\V5\Api\TimezonesApi;
 use Postmypost\RestSdk\V5\Configuration;
 use Postmypost\RestSdk\V5\Model\CreateProjectInvitationRequest;
 use Postmypost\RestSdk\V5\Model\CreateProjectRequest;
@@ -55,13 +59,26 @@ $config = (new Configuration())
     ->setHost('http://127.0.0.1:18090/v5')
     ->setAccessToken(getenv('API_TOKEN'));
 $projects = new ProjectsApi(null, $config);
-$created = $projects->createProject(new CreateProjectRequest(['name' => 'Preview', 'timezone_id' => 528]));
-$projects->updateProject($created->getId(), new UpdateProjectRequest([
-    'settings' => new ProjectSettingsPatch([
-        'publication_time' => '12:30:00', 'hashtag_min' => 0, 'hashtag_max' => 3,
+$zones = (new TimezonesApi(null, $config))->getTimezones(id: 528)->getData();
+if (!$zones) {
+    throw new RuntimeException('Time zone unavailable');
+}
+$createKey = bin2hex(random_bytes(16));
+[$created, , $headers] = $projects->createProjectWithHttpInfo(
+    create_project_request: new CreateProjectRequest(['name' => 'Preview', 'timezone_id' => $zones[0]->getId()]),
+    idempotency_key: $createKey,
+);
+$id = $created->getId();
+$projects->updateProject(
+    id: $id,
+    if_match: array_change_key_case($headers)['etag'][0],
+    update_project_request: new UpdateProjectRequest([
+        'settings' => new ProjectSettingsPatch([
+            'publication_time' => '12:30:00', 'hashtag_min' => 0, 'hashtag_max' => 3,
+        ]),
     ]),
-]));
-$choices = $projects->getProjectAccessRules($created->getId(), accept_language: 'en');
+);
+$choices = $projects->getProjectAccessRules(id: $id, accept_language: 'en');
 $viewPosts = null;
 foreach ($choices->getData() as $rule) {
     if ($rule->getName() === ProjectRuleName::POST_PROJECT_PUBLICATION_INDEX) {
@@ -72,20 +89,31 @@ foreach ($choices->getData() as $rule) {
 if ($viewPosts === null) {
     throw new RuntimeException('View posts is unavailable for this project');
 }
-$invitation = $projects->createProjectInvitation($created->getId(), new CreateProjectInvitationRequest([
-    'email' => 'colleague@example.test',
-    'rule_names' => [$viewPosts->getName()],
-]));
-$page = $projects->getProjects(sort: 'id:desc', limit: 10);
-$members = $projects->getProjectMembers($created->getId());
-if ($members->getPagination()->getNext() !== null) {
-    $more = $projects->getProjectMembers($created->getId(), before: $members->getPagination()->getNext());
+$invitation = $projects->createProjectInvitation(
+    id: $id,
+    create_project_invitation_request: new CreateProjectInvitationRequest([
+        'email' => 'colleague@example.test',
+        'rule_names' => [$viewPosts->getName()],
+    ]),
+);
+[$page, , $listHeaders] = $projects->getProjectsWithHttpInfo(sort: 'position:asc,name:asc', limit: 10);
+$orderVersion = array_change_key_case($listHeaders)['x-order-version'][0];
+if ($page->getPagination()->getNext() !== null) {
+    $more = $projects->getProjects(before: $page->getPagination()->getNext());
 }
 ```
 
 PATCH preserves omitted settings. Set both hashtag limits to `null` to clear them.
-To reorder a project, include both zero-based indices `previous_index` and
-`current_index` in the same PATCH. Read settings from the individual project.
+List entries are `ProjectSummary` objects. Individual `Project` responses include
+`settings`. To reorder projects, send `previous_index`, `current_index` and
+`order_version` together. Use zero-based indices in the full list for one
+status and copy `X-Order-Version` from that list. Reload the order on 409.
+
+For a POST retry within 24 hours, reuse the same idempotency key and body.
+For edits, preserve the quotes in the project ETag. Reload and review the
+project on 412. Use the stable error `code` for application logic and each
+`errors[].field` path to show a localized message. Include `X-Request-ID`
+in reports. Catch `Postmypost\RestSdk\V5\ApiException` and call `getResponseObject()` for a structured API error.
 
 The access rules list is specific to the project and caller. Use `'ru'` for
 Russian titles or omit the language for English. Display `title` and submit
@@ -96,10 +124,23 @@ a registered user immediate access. Only pending invitations can be cancelled.
 
 For the next page, send only `before` with `pagination.next`. To go back, send
 only `after` with `pagination.previous`. Keep the project ID in the member list path.
-To leave a project, call `$projects->removeProjectMember($projectId, $userId)`
+To leave a project, call `$projects->removeProjectMember(id: $projectId, user_id: $userId)`
 with your own user ID. Owners must transfer ownership first.
 
+For regeneration, see `scripts/sdk/README.md` in the OpenAPI repository.
 Run the offline test with `vendor/bin/phpunit test/Api/V5ProjectsTest.php`.
+
+To check the local Go API with its disposable test fixtures, run the optional
+integration test. It creates a temporary project, retries the same request,
+checks conditional edits and validation errors, then deletes the project.
+
+```sh
+POSTMYPOST_V5_SMOKE_URL=http://127.0.0.1:18490/v5 API_TOKEN=local-user-1 \
+  vendor/bin/phpunit test/Api/V5LiveTest.php
+```
+
+If PHP runs inside Docker Desktop and Go runs on the host, also set
+`POSTMYPOST_V5_DOCKER=1` to connect through `host.docker.internal`.
 
 ## Usage Example
 
