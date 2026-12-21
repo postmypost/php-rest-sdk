@@ -9,7 +9,8 @@ use PHPUnit\Framework\TestCase;
 use Postmypost\RestSdk\V5\Api\ProjectsApi;
 use Postmypost\RestSdk\V5\Configuration;
 use Postmypost\RestSdk\V5\Model\CreateProjectRequest;
-use Postmypost\RestSdk\V5\Model\ProjectSettings;
+use Postmypost\RestSdk\V5\Model\CreateProjectInvitationRequest;
+use Postmypost\RestSdk\V5\Model\ProjectSettingsPatch;
 use Postmypost\RestSdk\V5\Model\UpdateProjectRequest;
 
 class V5ProjectsTest extends TestCase
@@ -30,7 +31,8 @@ class V5ProjectsTest extends TestCase
             new Response(200, [], json_encode(['data' => [$project], 'pagination' => $pagination])),
             new Response(200, [], json_encode($project)),
             new Response(200, [], json_encode($project)),
-            new Response(200, [], json_encode($settings)),
+            new Response(200, [], json_encode($project + ['settings' => $settings])),
+            new Response(200, [], json_encode($project + ['settings' => $settings])),
         ]);
         $api = new ProjectsApi(new Client(['handler' => $handler]), $config);
 
@@ -61,11 +63,26 @@ class V5ProjectsTest extends TestCase
         $clear = $handler->getLastRequest();
         self::assertSame(['avatar_file_id' => null], json_decode((string) $clear->getBody(), true));
 
-        $saved = $api->updateProjectSettings(1, new ProjectSettings($settings));
+        self::assertNull($result->getData()[0]->getSettings());
+        $api->updateProject(1, new UpdateProjectRequest([
+            'settings' => new ProjectSettingsPatch(['hashtag_min' => 0]),
+        ]));
+        self::assertSame(['settings' => ['hashtag_min' => 0]],
+            json_decode((string) $handler->getLastRequest()->getBody(), true));
+
+        $limits = ['hashtag_min' => null, 'hashtag_max' => null];
+        $saved = $api->updateProject(1, new UpdateProjectRequest([
+            'settings' => new ProjectSettingsPatch($limits),
+            'previous_index' => 1,
+            'current_index' => 0,
+        ]));
         $save = $handler->getLastRequest();
-        self::assertSame('PUT', $save->getMethod());
-        self::assertSame($settings, json_decode((string) $save->getBody(), true));
-        self::assertTrue($saved->valid());
+        self::assertSame('PATCH', $save->getMethod());
+        self::assertSame($host . '/projects/1', (string) $save->getUri());
+        self::assertSame(['settings' => $limits, 'previous_index' => 1, 'current_index' => 0],
+            json_decode((string) $save->getBody(), true));
+        self::assertTrue($saved->getSettings()->valid());
+        self::assertNull($saved->getSettings()->getHashtagMin());
     }
 
     public function testProjectMembersAndStandaloneCursors(): void
@@ -96,5 +113,36 @@ class V5ProjectsTest extends TestCase
         $api->removeProjectMember(12, 2);
         self::assertSame('DELETE', $handler->getLastRequest()->getMethod());
         self::assertSame($host . '/projects/12/members/2', $url());
+    }
+
+    public function testInvitations(): void
+    {
+        $host = 'http://127.0.0.1:18090/v5';
+        $url = $host . '/projects/12/invitations';
+        $config = (new Configuration())->setHost($host)->setAccessToken('local-test');
+        $input = ['email' => 'colleague@example.test', 'rule_names' => ['postProjectPublicationIndex']];
+        $pending = $input + ['id' => 23, 'project_id' => 12, 'status' => 'pending', 'user_type' => 1, 'user_id' => null];
+        $page = ['data' => [$pending], 'pagination' => ['next' => null, 'previous' => null]];
+        $handler = new MockHandler([
+            new Response(201, [], json_encode($pending)),
+            new Response(200, [], json_encode($page)),
+            new Response(204),
+        ]);
+        $api = new ProjectsApi(new Client(['handler' => $handler]), $config);
+
+        $invite = $api->createProjectInvitation(12, new CreateProjectInvitationRequest($input));
+        self::assertSame($url, (string) $handler->getLastRequest()->getUri());
+        self::assertSame('POST', $handler->getLastRequest()->getMethod());
+        self::assertSame($input, json_decode((string) $handler->getLastRequest()->getBody(), true));
+        self::assertTrue($invite->valid());
+        self::assertNull($invite->getUserId());
+
+        $response = $api->getProjectInvitations(12, before: 'next.cursor');
+        self::assertEquals([$invite], $response->getData());
+        self::assertSame($url . '?before=next.cursor', (string) $handler->getLastRequest()->getUri());
+
+        $api->cancelProjectInvitation(12, $invite->getId());
+        self::assertSame('DELETE', $handler->getLastRequest()->getMethod());
+        self::assertSame($url . '/23', (string) $handler->getLastRequest()->getUri());
     }
 }

@@ -31,10 +31,13 @@ Install the SDK via Composer.
 
 ## API v5 local preview
 
+Run `composer install` in this checkout and run the example from its root.
+
 The existing client uses v4.1. The separate v5 client is generated from
 `rest-v5.yaml` with OpenAPI Generator 7.28.0. Start the local Go API and
 set `API_TOKEN` to its test token. Override the server URL as shown below.
-This example creates a project and lists the newest projects first.
+This example creates a project, updates its publishing settings and sends
+an invitation. The local preview captures the email in Mailpit.
 
 ```php
 <?php
@@ -42,19 +45,38 @@ require 'vendor/autoload.php';
 
 use Postmypost\RestSdk\V5\Api\ProjectsApi;
 use Postmypost\RestSdk\V5\Configuration;
+use Postmypost\RestSdk\V5\Model\CreateProjectInvitationRequest;
 use Postmypost\RestSdk\V5\Model\CreateProjectRequest;
+use Postmypost\RestSdk\V5\Model\ProjectSettingsPatch;
+use Postmypost\RestSdk\V5\Model\UpdateProjectRequest;
 
 $config = (new Configuration())
     ->setHost('http://127.0.0.1:18090/v5')
     ->setAccessToken(getenv('API_TOKEN'));
 $projects = new ProjectsApi(null, $config);
 $created = $projects->createProject(new CreateProjectRequest(['name' => 'Preview', 'timezone_id' => 528]));
+$projects->updateProject($created->getId(), new UpdateProjectRequest([
+    'settings' => new ProjectSettingsPatch([
+        'publication_time' => '12:30:00', 'hashtag_min' => 0, 'hashtag_max' => 3,
+    ]),
+]));
+$invitation = $projects->createProjectInvitation($created->getId(), new CreateProjectInvitationRequest([
+    'email' => 'colleague@example.test',
+    'rule_names' => ['postProjectPublicationIndex'],
+]));
 $page = $projects->getProjects(sort: 'id:desc', limit: 10);
 $members = $projects->getProjectMembers($created->getId());
 if ($members->getPagination()->getNext() !== null) {
     $more = $projects->getProjectMembers($created->getId(), before: $members->getPagination()->getNext());
 }
 ```
+
+PATCH preserves omitted settings. Set both hashtag limits to `null` to clear them.
+To reorder a project, include both zero-based indices `previous_index` and
+`current_index` in the same PATCH. Read settings from the individual project.
+
+An invitation with status `pending` awaits signup. A `granted` invitation gives
+a registered user immediate access. Only pending invitations can be cancelled.
 
 For the next page, send only `before` with `pagination.next`. To go back, send
 only `after` with `pagination.previous`. Keep the project ID in the member list path.
