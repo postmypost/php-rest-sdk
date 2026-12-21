@@ -10,6 +10,7 @@ use Postmypost\RestSdk\V5\Api\ProjectsApi;
 use Postmypost\RestSdk\V5\Configuration;
 use Postmypost\RestSdk\V5\Model\CreateProjectRequest;
 use Postmypost\RestSdk\V5\Model\CreateProjectInvitationRequest;
+use Postmypost\RestSdk\V5\Model\ProjectRuleName;
 use Postmypost\RestSdk\V5\Model\ProjectSettingsPatch;
 use Postmypost\RestSdk\V5\Model\UpdateProjectRequest;
 
@@ -144,5 +145,41 @@ class V5ProjectsTest extends TestCase
         $api->cancelProjectInvitation(12, $invite->getId());
         self::assertSame('DELETE', $handler->getLastRequest()->getMethod());
         self::assertSame($url . '/23', (string) $handler->getLastRequest()->getUri());
+    }
+
+    public function testInviteWithSelectedAccessRule(): void
+    {
+        $host = 'http://127.0.0.1:18090/v5';
+        $config = (new Configuration())->setHost($host)->setAccessToken('local-test');
+        $choices = ['data' => [
+            ['name' => 'postProjectPublicationModeration', 'group' => 'general', 'title' => 'Управление публикациями'],
+            ['name' => 'postProjectPublicationIndex', 'group' => 'general', 'title' => 'Просмотр публикаций',
+             'parent_name' => 'postProjectPublicationModeration'],
+        ]];
+        $input = ['email' => 'colleague@example.test', 'rule_names' => ['postProjectPublicationIndex']];
+        $pending = $input + ['id' => 23, 'project_id' => 12, 'status' => 'pending', 'user_type' => 1, 'user_id' => null];
+        $handler = new MockHandler([
+            new Response(200, [], json_encode($choices)),
+            new Response(200, [], json_encode($choices)),
+            new Response(201, [], json_encode($pending)),
+        ]);
+        $api = new ProjectsApi(new Client(['handler' => $handler]), $config);
+
+        $api->getProjectAccessRules(12);
+        self::assertFalse($handler->getLastRequest()->hasHeader('Accept-Language'));
+        $rules = $api->getProjectAccessRules(12, accept_language: 'ru')->getData();
+        $request = $handler->getLastRequest();
+        self::assertSame('GET', $request->getMethod());
+        self::assertSame($host . '/projects/12/access-rules', (string) $request->getUri());
+        self::assertSame('ru', $request->getHeaderLine('Accept-Language'));
+        self::assertNull($rules[0]->getParentName());
+        self::assertSame(ProjectRuleName::POST_PROJECT_PUBLICATION_INDEX, $rules[1]->getName());
+        self::assertSame('Просмотр публикаций', $rules[1]->getTitle());
+        self::assertSame(ProjectRuleName::POST_PROJECT_PUBLICATION_MODERATION, $rules[1]->getParentName());
+
+        $api->createProjectInvitation(12, new CreateProjectInvitationRequest([
+            'email' => $input['email'], 'rule_names' => [$rules[1]->getName()],
+        ]));
+        self::assertSame($input, json_decode((string) $handler->getLastRequest()->getBody(), true));
     }
 }

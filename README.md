@@ -47,6 +47,7 @@ use Postmypost\RestSdk\V5\Api\ProjectsApi;
 use Postmypost\RestSdk\V5\Configuration;
 use Postmypost\RestSdk\V5\Model\CreateProjectInvitationRequest;
 use Postmypost\RestSdk\V5\Model\CreateProjectRequest;
+use Postmypost\RestSdk\V5\Model\ProjectRuleName;
 use Postmypost\RestSdk\V5\Model\ProjectSettingsPatch;
 use Postmypost\RestSdk\V5\Model\UpdateProjectRequest;
 
@@ -60,9 +61,20 @@ $projects->updateProject($created->getId(), new UpdateProjectRequest([
         'publication_time' => '12:30:00', 'hashtag_min' => 0, 'hashtag_max' => 3,
     ]),
 ]));
+$choices = $projects->getProjectAccessRules($created->getId(), accept_language: 'en');
+$viewPosts = null;
+foreach ($choices->getData() as $rule) {
+    if ($rule->getName() === ProjectRuleName::POST_PROJECT_PUBLICATION_INDEX) {
+        $viewPosts = $rule;
+        break;
+    }
+}
+if ($viewPosts === null) {
+    throw new RuntimeException('View posts is unavailable for this project');
+}
 $invitation = $projects->createProjectInvitation($created->getId(), new CreateProjectInvitationRequest([
     'email' => 'colleague@example.test',
-    'rule_names' => ['postProjectPublicationIndex'],
+    'rule_names' => [$viewPosts->getName()],
 ]));
 $page = $projects->getProjects(sort: 'id:desc', limit: 10);
 $members = $projects->getProjectMembers($created->getId());
@@ -74,6 +86,10 @@ if ($members->getPagination()->getNext() !== null) {
 PATCH preserves omitted settings. Set both hashtag limits to `null` to clear them.
 To reorder a project, include both zero-based indices `previous_index` and
 `current_index` in the same PATCH. Read settings from the individual project.
+
+The access rules list is specific to the project and caller. Use `'ru'` for
+Russian titles or omit the language for English. Display `title` and submit
+the selected `name`. Including its `parent_name` would grant broader access.
 
 An invitation with status `pending` awaits signup. A `granted` invitation gives
 a registered user immediate access. Only pending invitations can be cancelled.
