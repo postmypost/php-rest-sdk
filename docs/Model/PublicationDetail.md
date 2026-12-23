@@ -17,6 +17,7 @@ Name | Type | Description | Notes
 **x_reply_settings** | [**\Postmypost\RestSdk\Model\PublicationDetailXReplySettingsEnum**](PublicationDetailXReplySettingsEnum.md) |  | [optional]
 **instagram_share_to_feed** | **bool** | Share to Instagram feed | [optional]
 **nsfw** | **bool** | Not safe for work flag | [optional]
+**is_ai_generated** | **bool** | Mark the post as AI-generated on supported platforms. | [optional]
 **files** | [**\Postmypost\RestSdk\Model\PublicationFileResponseEnum[]**](PublicationFileResponseEnum.md) | List of files attached to the publication | [optional]
 **publication_type** | [**\Postmypost\RestSdk\Model\PublicationDetailPublicationTypeEnum**](PublicationDetailPublicationTypeEnum.md) |  |
 

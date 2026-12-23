@@ -18,6 +18,7 @@ Name | Type | Description | Notes
 **x_reply_settings** | [**\Postmypost\RestSdk\Model\PublicationDetailXReplySettingsEnum**](PublicationDetailXReplySettingsEnum.md) |  | [optional]
 **instagram_share_to_feed** | **bool** | Share to Instagram feed | [optional]
 **nsfw** | **bool** | Not safe for work flag | [optional]
+**is_ai_generated** | **bool** | Mark the post as AI-generated on supported platforms. | [optional]
 **file_ids** | **int[]** | File IDs | [optional]
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)
