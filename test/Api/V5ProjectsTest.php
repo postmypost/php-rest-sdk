@@ -7,13 +7,15 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
+use Postmypost\RestSdk\V5\Api;
 use Postmypost\RestSdk\V5\Api\ProjectsApi;
-use Postmypost\RestSdk\V5\Api\TimezonesApi;
+use Postmypost\RestSdk\V5\Api\ReferenceApi;
 use Postmypost\RestSdk\V5\ApiException;
 use Postmypost\RestSdk\V5\Configuration;
 use Postmypost\RestSdk\V5\Model\ProjectSummary;
 use Postmypost\RestSdk\V5\Model\CreateProjectRequest;
 use Postmypost\RestSdk\V5\Model\CreateProjectInvitationRequest;
+use Postmypost\RestSdk\V5\Model\CreateTaskBoardRequest;
 use Postmypost\RestSdk\V5\Model\ProjectRuleName;
 use Postmypost\RestSdk\V5\Model\ProjectSettingsPatch;
 use Postmypost\RestSdk\V5\Model\UpdateProjectRequest;
@@ -105,7 +107,8 @@ class V5ProjectsTest extends TestCase
     {
         $host = 'http://127.0.0.1:18090/v5';
         $config = (new Configuration())->setHost($host)->setAccessToken('local-test');
-        $member = ['project_id' => 12, 'id' => 1, 'user_id' => 2, 'name' => 'User 2',
+        $member = ['project_id' => 12, 'id' => 23, 'user_id' => 2, 'name' => 'User 2',
+                   'version' => str_repeat('a', 64),
                    'access_type' => 2, 'user_type' => 1, 'rule_names' => ['postProjectPublicationIndex']];
         $pagination = ['next' => 'next.cursor', 'previous' => 'prev.cursor'];
         $handler = new MockHandler();
@@ -126,9 +129,11 @@ class V5ProjectsTest extends TestCase
         $api->getProjects(after: 'prev.cursor');
         self::assertSame($host . '/projects?after=prev.cursor', $url());
         $handler->append(new Response(204));
-        $api->removeProjectMember(12, 2);
+        $record = $page->getData()[0];
+        $api->removeProjectMember(id: 12, member_id: $record->getId(), if_match: '"' . $record->getVersion() . '"');
+        self::assertSame('"' . $member['version'] . '"', $handler->getLastRequest()->getHeaderLine('If-Match'));
         self::assertSame('DELETE', $handler->getLastRequest()->getMethod());
-        self::assertSame($host . '/projects/12/members/2', $url());
+        self::assertSame($host . '/projects/12/members/23', $url());
     }
 
     public function testInvitations(): void
@@ -180,12 +185,12 @@ class V5ProjectsTest extends TestCase
         ]);
         $api = new ProjectsApi(new Client(['handler' => $handler]), $config);
 
-        $api->getProjectAccessRules(12);
+        $api->getProjectAccessRules(project_id: 12);
         self::assertFalse($handler->getLastRequest()->hasHeader('Accept-Language'));
-        $rules = $api->getProjectAccessRules(12, accept_language: 'ru')->getData();
+        $rules = $api->getProjectAccessRules(project_id: 12, accept_language: 'ru')->getData();
         $request = $handler->getLastRequest();
         self::assertSame('GET', $request->getMethod());
-        self::assertSame($host . '/projects/12/access-rules', (string) $request->getUri());
+        self::assertSame($host . '/access-rules?project_id=12', (string) $request->getUri());
         self::assertSame('ru', $request->getHeaderLine('Accept-Language'));
         self::assertNull($rules[0]->getParentName());
         self::assertSame(ProjectRuleName::POST_PROJECT_PUBLICATION_INDEX, $rules[1]->getName());
@@ -214,17 +219,81 @@ class V5ProjectsTest extends TestCase
             new Response(422, ['Content-Type' => 'application/json'], json_encode($error)),
         ]);
         $client = new Client(['handler' => HandlerStack::create($handler)]);
-        $zones = new TimezonesApi($client, $config);
+        $zones = new ReferenceApi($client, $config);
         [$first, , $headers] = $zones->getTimezonesWithHttpInfo(name: 'Asia', limit: 1);
         self::assertSame('req-1', $headers['X-Request-Id'][0]);
         self::assertSame(5.75, $first->getData()[0]->getUtcOffset());
         $zones->getTimezones(before: $first->getPagination()->getNext());
-        self::assertSame($host . '/timezones?before=next.cursor', (string) $handler->getLastRequest()->getUri());
+        self::assertSame($host . '/reference/timezones?before=next.cursor', (string) $handler->getLastRequest()->getUri());
         try {
             (new ProjectsApi($client, $config))->updateProject(id: 1, update_project_request: new UpdateProjectRequest(['color' => 1]));
             self::fail('Expected an API exception');
         } catch (ApiException $e) {
             self::assertEquals($error, json_decode(json_encode($e->getResponseObject()), true));
         }
+    }
+
+    public function testInitializeBoard(): void
+    {
+        $host = 'http://127.0.0.1:18090/v5';
+        $config = (new Configuration())->setHost($host)->setAccessToken('local-test');
+        $board = new CreateTaskBoardRequest(['project_id' => 12, 'initialize' => true]);
+        self::assertTrue($board->valid());
+        $request = (new Api\TasksApi(null, $config))->createTaskBoardRequest($board);
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame($host . '/tasks/boards', (string) $request->getUri());
+        $body = json_decode((string) $request->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame(12, $body['project_id']);
+        self::assertTrue($body['initialize']);
+        $this->expectException(\InvalidArgumentException::class);
+        $board->setInitialize(false);
+    }
+
+    public function testModuleRoutes(): void
+    {
+        $host = 'http://127.0.0.1:18090/v5';
+        $config = (new Configuration())->setHost($host)->setAccessToken('local-test');
+        $project = ['project_id' => 12];
+        $runId = '0123456789abcdef01234567';
+        $cases = [
+            [Api\AccountsApi::class, 'getAccounts', $project, '/accounts?project_id=12'],
+            [Api\AutomationApi::class, 'getAutomationRun', ['id' => $runId], '/automation/runs/' . $runId],
+            [Api\DiscussionApi::class, 'getDiscussionComments', $project + ['task_id' => 7], '/discussion/comments?project_id=12&task_id=7'],
+            [Api\DiscussionApi::class, 'markDiscussionRead', ['id' => 9], '/discussion/comments/9/read', 'PUT'],
+            [Api\LocationApi::class, 'getLocations', $project, '/location/places?project_id=12'],
+            [Api\LocationApi::class, 'getLocationRules', $project, '/location/rules?project_id=12'],
+            [Api\LocationApi::class, 'getLocationSuggestions', $project + ['q' => 'Park'], '/location/suggestions?project_id=12&q=Park'],
+            [Api\MediaApi::class, 'getFile', ['id' => 88], '/media/files/88'],
+            [Api\ModulesApi::class, 'getModules', [], '/modules/catalog'],
+            [Api\ModulesApi::class, 'getProjectModules', $project, '/modules/connections?project_id=12'],
+            [Api\NotificationsApi::class, 'getNotificationRules', $project, '/notifications/recipients?project_id=12'],
+            [Api\PixtaApi::class, 'getPixtaDocuments', $project, '/pixta/documents?project_id=12'],
+            [Api\PixtaApi::class, 'getPixtaTemplates', ['before' => 'next.cursor'], '/pixta/templates?before=next.cursor'],
+            [Api\PixtaApi::class, 'getPixtaExport', ['id' => 7], '/pixta/exports/7'],
+            [Api\PlanningApi::class, 'getPublicationCalendar', $project, '/planning/calendar?project_id=12'],
+            [Api\PublicationsApi::class, 'getPublicationHistory', ['id' => 42], '/publications/42/history'],
+            [Api\PublicationsApi::class, 'getPublicationHistory', ['id' => 42, 'before' => 'next.cursor'], '/publications/42/history?before=next.cursor'],
+            [Api\PublicationsApi::class, 'getPublicationPreview', ['id' => 42], '/publications/42/preview'],
+            [Api\PublishingApi::class, 'getTagRules', $project, '/publishing/rules/hashtags?project_id=12'],
+            [Api\SettingsApi::class, 'getQuickAnswers', $project, '/settings/quick-answers?project_id=12'],
+            [Api\SocialApi::class, 'getMentionSuggestions', ['account_id' => 3, 'q' => 'VK'], '/social/mention-suggestions?account_id=3&q=VK'],
+            [Api\TasksApi::class, 'getTaskSteps', $project + ['board_id' => 6], '/tasks/columns?project_id=12&board_id=6'],
+            [Api\TasksApi::class, 'getTasks', $project + ['board_id' => 6, 'step_id' => 8], '/tasks/cards?project_id=12&board_id=6&step_id=8'],
+            [Api\WidgetsApi::class, 'getWidgets', [], '/widgets/catalog'],
+            [Api\WidgetsApi::class, 'getProjectWidgets', $project, '/widgets/placements?project_id=12'],
+        ];
+        foreach ($cases as $case) {
+            [$api, $operation, $args, $path] = $case;
+            $request = (new $api(null, $config))->{$operation . 'Request'}(...$args);
+            self::assertSame($case[4] ?? 'GET', $request->getMethod(), $operation);
+            self::assertSame($host . $path, (string) $request->getUri(), $operation);
+            self::assertSame('Bearer local-test', $request->getHeaderLine('Authorization'), $operation);
+        }
+
+        $key = str_repeat('a_-1', 8);
+        $guest = (new Configuration())->setHost($host)->setAccessToken($key);
+        $request = (new Api\PublicationsApi(null, $guest))->getSharedPublicationRequest(id: 42);
+        self::assertSame($host . '/publications/42/shared-preview', (string) $request->getUri());
+        self::assertSame('Bearer ' . $key, $request->getHeaderLine('Authorization'));
     }
 }

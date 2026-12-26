@@ -5,7 +5,7 @@ namespace Postmypost\RestSdk\Test\Api;
 use GuzzleHttp\Client;
 use PHPUnit\Framework\TestCase;
 use Postmypost\RestSdk\V5\Api\ProjectsApi;
-use Postmypost\RestSdk\V5\Api\TimezonesApi;
+use Postmypost\RestSdk\V5\Api\ReferenceApi;
 use Postmypost\RestSdk\V5\ApiException;
 use Postmypost\RestSdk\V5\Configuration;
 use Postmypost\RestSdk\V5\Model\CreateProjectRequest;
@@ -31,7 +31,7 @@ class V5LiveTest extends TestCase
         }
         $client = new Client(['timeout' => 10, 'allow_redirects' => false, 'curl' => $curl]);
         $config = (new Configuration())->setHost($host)->setAccessToken(getenv('API_TOKEN'));
-        [$zones, , $headers] = (new TimezonesApi($client, $config))->getTimezonesWithHttpInfo(id: 302);
+        [$zones, , $headers] = (new ReferenceApi($client, $config))->getTimezonesWithHttpInfo(id: 302);
         self::assertSame(5.75, $zones->getData()[0]->getUtcOffset());
         self::assertNotEmpty(array_change_key_case($headers)['x-request-id'][0]);
 

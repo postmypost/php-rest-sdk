@@ -31,10 +31,26 @@ Install the SDK via Composer.
 
 ## API v5 local preview
 
+Use `StudioMediaApi` and `studioMediaCreate` with `project_id`,
+`source_file_id` and `cover_file_id` to save a separate version of a video
+with its cover. Attach the returned `file_id` to a publication.
+
+The preview includes `StudioContentApi`. On the named-operation server use
+`studioContentCreate` for a new draft and `studioContentUpdate` for a change.
+Supply `post_at` with a time zone offset when creating a draft. Omit it
+when updating other fields to keep the date. A draft date alone does
+not schedule delivery.
+Send the entire `variants` array when replacing content. Omit it to retain
+existing variants. [Request examples](test/Api/V5StudioTest.php) cover a removed video
+cover and explicit `false` for `instagram.share_to_feed` and `ai_generated`.
+
 Run `composer install` in this checkout and run the example from its root.
 
-Use named arguments for optional parameters. Preview.4 adds headers that
-can shift positional arguments in older v5 calls.
+Preview.40 groups v5 operations into 19 API classes. Each class matches a
+Swagger section. Update earlier v5 imports and use the matching local server.
+For example, time zones now belong to `ReferenceApi`, and publication history
+uses `GET /publications/{id}/history` with the publication ID in the path.
+Use named arguments for optional parameters. The v4.1 API keeps its original signatures.
 
 The existing client uses v4.1. The separate v5 client is generated from
 `rest-v5.yaml` with OpenAPI Generator 7.28.0. Start the local Go API and
@@ -47,7 +63,7 @@ and sends an invitation. The local preview captures the email in Mailpit.
 require 'vendor/autoload.php';
 
 use Postmypost\RestSdk\V5\Api\ProjectsApi;
-use Postmypost\RestSdk\V5\Api\TimezonesApi;
+use Postmypost\RestSdk\V5\Api\ReferenceApi;
 use Postmypost\RestSdk\V5\Configuration;
 use Postmypost\RestSdk\V5\Model\CreateProjectInvitationRequest;
 use Postmypost\RestSdk\V5\Model\CreateProjectRequest;
@@ -59,7 +75,7 @@ $config = (new Configuration())
     ->setHost('http://127.0.0.1:18090/v5')
     ->setAccessToken(getenv('API_TOKEN'));
 $projects = new ProjectsApi(null, $config);
-$zones = (new TimezonesApi(null, $config))->getTimezones(id: 528)->getData();
+$zones = (new ReferenceApi(null, $config))->getTimezones(id: 528)->getData();
 if (!$zones) {
     throw new RuntimeException('Time zone unavailable');
 }
@@ -78,7 +94,7 @@ $projects->updateProject(
         ]),
     ]),
 );
-$choices = $projects->getProjectAccessRules(id: $id, accept_language: 'en');
+$choices = $projects->getProjectAccessRules(project_id: $id, accept_language: 'en');
 $viewPosts = null;
 foreach ($choices->getData() as $rule) {
     if ($rule->getName() === ProjectRuleName::POST_PROJECT_PUBLICATION_INDEX) {
@@ -124,8 +140,40 @@ a registered user immediate access. Only pending invitations can be cancelled.
 
 For the next page, send only `before` with `pagination.next`. To go back, send
 only `after` with `pagination.previous`. Keep the project ID in the member list path.
-To leave a project, call `$projects->removeProjectMember(id: $projectId, user_id: $userId)`
-with your own user ID. Owners must transfer ownership first.
+To leave a project, find your membership in `getProjectMembers(id: $id)`.
+Pass its `id` as `member_id` and its current `version` in double quotes as
+`if_match`. Owners must transfer ownership first.
+
+```php
+$projects->removeProjectMember(
+    id: $id, member_id: $membership->getId(), if_match: '"' . $membership->getVersion() . '"',
+);
+```
+
+### Module requests
+
+The following calls use the same configuration and an existing project.
+Use IDs for resources visible to the current user. History also requires
+ownership or publication moderation rights.
+
+```php
+use Postmypost\RestSdk\V5\Api;
+
+$documents = (new Api\PixtaApi(null, $config))->getPixtaDocuments(project_id: 12);
+$places = (new Api\LocationApi(null, $config))->getLocations(project_id: 12);
+$comments = (new Api\DiscussionApi(null, $config))->getDiscussionComments(
+    project_id: 12, publication_id: 42,
+);
+$publications = new Api\PublicationsApi(null, $config);
+$history = $publications->getPublicationHistory(id: 42, limit: 10);
+if ($history->getPagination()->getNext() !== null) {
+    $more = $publications->getPublicationHistory(id: 42, before: $history->getPagination()->getNext());
+}
+```
+
+For guest previews, configure a separate `PublicationsApi` with the private
+link fragment as its Bearer token. Call `getSharedPublication(id: 42)`
+without adding the key to the URL.
 
 For regeneration, see `scripts/sdk/README.md` in the OpenAPI repository.
 Run the offline test with `vendor/bin/phpunit test/Api/V5ProjectsTest.php`.
